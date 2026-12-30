@@ -38,8 +38,10 @@ tasks {
         // Replaces ${version} with the project version.
         val currentVersion = project.version.toString()
 
-        filesMatching("*plugin.yml") {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        from(sourceSets.main.get().resources.srcDirs) {
             expand(mapOf("version" to currentVersion))
+            include("plugin.yml")
         }
     }
 }
