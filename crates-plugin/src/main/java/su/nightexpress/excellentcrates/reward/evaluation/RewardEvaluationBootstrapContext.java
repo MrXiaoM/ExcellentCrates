@@ -18,6 +18,7 @@ import su.nightexpress.excellentcrates.reward.quota.RewardQuotaService;
 public class RewardEvaluationBootstrapContext {
 
     public final RewardEvaluationService evaluationService;
+    public final CrateGuaranteedBonusService guaranteedBonus;
 
     private final CrateTotalWeightPlaceholder   cratePlaceholder;
     private final RewardPlaceholder             rewardPlaceholder;
@@ -29,7 +30,7 @@ public class RewardEvaluationBootstrapContext {
                                             RewardQuotaService quotaService) {
         this.evaluationService = new RewardEvaluationService(rewards, quotaService);
 
-        CrateGuaranteedBonusService guaranteedBonus = new CrateGuaranteedBonusService(directory);
+        this.guaranteedBonus = new CrateGuaranteedBonusService(directory);
         this.cratePlaceholder = new CrateTotalWeightPlaceholder(this.evaluationService, guaranteedBonus);
         this.rewardPlaceholder = new RewardEvaluationPlaceholder(this.evaluationService);
 

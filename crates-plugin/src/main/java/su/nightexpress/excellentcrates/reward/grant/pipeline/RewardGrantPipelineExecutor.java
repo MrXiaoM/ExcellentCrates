@@ -1,5 +1,6 @@
 package su.nightexpress.excellentcrates.reward.grant.pipeline;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.TreeMap;
 
@@ -36,6 +37,7 @@ public class RewardGrantPipelineExecutor implements PipelineExecutor {
         List<PipelineReward> rewards = rewardsComponent.getTargetRewards();
         var successfulOpenings = new TreeMap<Integer, Boolean>();
         CrateGuaranteedBonusService guaranteedBonus = null;
+        var collected = new HashSet<String>();
         for (PipelineReward pipelineReward : rewards) {
             if (!this.grantService.giveReward(player, crate, pipelineReward.getGranted())) continue;
             if (context.getComponentOrNull(PipelineComponentKeys.BATCH) instanceof DefaultCrateBatchPipelineComponent batch) {
@@ -44,8 +46,12 @@ public class RewardGrantPipelineExecutor implements PipelineExecutor {
             if (pipelineReward instanceof GuaranteedBonusPipelineReward entry) {
                 guaranteedBonus = entry.service();
                 successfulOpenings.put(entry.opening(), entry.bonus());
+                collected.add(pipelineReward.getGranted().id().rewardId().toString());
             }
         }
-        if (guaranteedBonus != null) guaranteedBonus.record(crate, player, successfulOpenings);
+        if (guaranteedBonus != null) {
+            guaranteedBonus.collect(crate, player, collected);
+            guaranteedBonus.record(crate, player, successfulOpenings);
+        }
     }
 }

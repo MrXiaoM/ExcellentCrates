@@ -167,6 +167,19 @@ public class RewardsModuleBootstrap extends BaseModuleBootstrap {
                 PipelineStageOrder.ROLL_REWARDS,
                 evaluationContext.getEvaluationPipelineStage()
             );
+            cratesApi.pipeline().registerStage(PipelinePhase.VALIDATION, 50, (player, crate, context, chain) -> {
+                if (evaluationContext.guaranteedBonus.unique(crate)) {
+                    var seen = evaluationContext.guaranteedBonus.collected(crate, player);
+                    var rolled = context.getComponentOrNull(su.nightexpress.excellentcrates.api.crate.pipeline.component.PipelineComponentKeys.REWARDS);
+                    if (rolled != null && rolled.getTargetRewards().stream().anyMatch(entry ->
+                        !seen.add(entry.getGranted().id().rewardId().toString()))) {
+                        dispatcher.sendBase(player, crate, su.nightexpress.excellentcrates.reward.lang.RewardsLang.EVALUATION_NO_REWARDS);
+                        chain.abort();
+                        return;
+                    }
+                }
+                chain.proceed(player, context);
+            });
             cratesApi.data().registerExtension(componentContext.getCrateDataExtension());
             cratesApi.data().registerExtension(new CrateDrawSettingsExtension());
             cratesApi.editor().registerExtension(componentContext.getCrateEditorExtension());

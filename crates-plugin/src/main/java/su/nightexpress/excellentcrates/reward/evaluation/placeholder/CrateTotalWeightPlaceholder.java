@@ -36,6 +36,11 @@ public class CrateTotalWeightPlaceholder implements CratePlaceholder {
     @Override
     public PlaceholderApplier apply(Crate crate, Player player) {
         return ctx -> ctx
+            .with("%crate_can_win%", () -> {
+                var collected = this.guaranteedBonus.unique(crate) ? this.guaranteedBonus.collected(crate, player) : java.util.Set.<String>of();
+                return String.valueOf(this.evaluationService.resolveAvailableRewards(crate, player).stream()
+                    .anyMatch(reward -> !collected.contains(reward.reward().id().rewardId().toString())));
+            })
             .with("%crate_guaranteed_bonus_progress%", () -> String.valueOf(this.guaranteedBonus.progress(crate, player)))
             .with("%crate_guaranteed_bonus_remaining%", () -> String.valueOf(this.guaranteedBonus.threshold(crate) - this.guaranteedBonus.progress(crate, player)));
     }

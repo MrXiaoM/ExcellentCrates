@@ -45,19 +45,20 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
     public void intercept(Player player, Crate crate, PipelineContext context, PipelineChain chain) {
         // Check if there are any available rewards in the pool
         Set<RollableReward> pool = this.evaluationService.resolveAvailableRewards(crate, player);
+        boolean isSelectiveRewards = crate.getComponent(CrateComponentKeys.SELECTABLE_REWARDS)
+            .map(SelectableRewardsComponent::isEnabled).orElse(false);
+        if (isSelectiveRewards) {
+            chain.proceed(player, context);
+            return;
+        }
+        boolean unique = this.guaranteedBonus.unique(crate);
+        if (unique) {
+            Set<String> collected = this.guaranteedBonus.collected(crate, player);
+            pool.removeIf(reward -> collected.contains(reward.reward().id().rewardId().toString()));
+        }
         if (pool.isEmpty()) {
             this.dispatcher.sendBase(player, crate, RewardsLang.EVALUATION_NO_REWARDS);
             chain.abort();
-            return;
-        }
-
-        // Check if the crate uses selective rewards
-        boolean isSelectiveRewards = crate.getComponent(CrateComponentKeys.SELECTABLE_REWARDS)
-            .map(SelectableRewardsComponent::isEnabled).orElse(false);
-
-        // If so, proceed with the selective rewards pipeline and skip the evaluation stage.
-        if (isSelectiveRewards) {
-            chain.proceed(player, context);
             return;
         }
 
@@ -68,6 +69,15 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
             .map(BatchPipelineComponent::getSelectedAmount).orElse(1);
 
         int perOpening = this.evaluationService.getRequiredRewards(crate);
+        if (perOpening <= 0) {
+            chain.abort();
+            return;
+        }
+        if (unique) {
+            batchSize = Math.min(batchSize, (pool.size() + perOpening - 1) / perOpening);
+            int allowed = batchSize;
+            context.getComponent(PipelineComponentKeys.BATCH).ifPresent(batch -> batch.setSelectedAmount(allowed));
+        }
         int requiredRewards = perOpening * batchSize;
         int threshold = this.guaranteedBonus.threshold(crate);
         int progress = this.guaranteedBonus.progress(crate, player);
@@ -108,17 +118,26 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
             // Increment the roll count for the selected reward
             target.incrementRolled();
 
-            rolledRewards.add(threshold > 0
+            rolledRewards.add(threshold > 0 || unique
                 ? new GuaranteedBonusPipelineReward(target.reward(), this.guaranteedBonus, index / perOpening, bonus)
                 : new DefaultPipelineReward(target.reward(), target.reward()));
 
             // If the reward's limit is reached, remove it from the pool for subsequent rolls
-            if (!target.isAvailable()) {
+            if (unique || !target.isAvailable()) {
                 pool.remove(target);
             }
         }
 
-        crateRewards.setRequiredRewards(requiredRewards);
+        if (rolledRewards.isEmpty()) {
+            this.dispatcher.sendBase(player, crate, RewardsLang.EVALUATION_NO_REWARDS);
+            chain.abort();
+            return;
+        }
+        if (unique) {
+            int actual = (rolledRewards.size() + perOpening - 1) / perOpening;
+            context.getComponent(PipelineComponentKeys.BATCH).ifPresent(batch -> batch.setSelectedAmount(actual));
+        }
+        crateRewards.setRequiredRewards(unique ? rolledRewards.size() : requiredRewards);
         crateRewards.setFillerRewards(fillerRewards);
         crateRewards.setTargetRewards(rolledRewards);
 
