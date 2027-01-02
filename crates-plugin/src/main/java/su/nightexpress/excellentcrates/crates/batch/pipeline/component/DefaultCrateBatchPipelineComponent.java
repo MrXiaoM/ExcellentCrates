@@ -11,6 +11,15 @@ public class DefaultCrateBatchPipelineComponent implements BatchPipelineComponen
 
     private int maxAllowed;
     private int selectedAmount;
+    private int grantedCount;
+
+    public void recordGrant() {
+        this.grantedCount++;
+    }
+
+    public int getGrantedCount() {
+        return this.grantedCount;
+    }
 
     public DefaultCrateBatchPipelineComponent(int maxAllowed) {
         this.maxAllowed = maxAllowed;

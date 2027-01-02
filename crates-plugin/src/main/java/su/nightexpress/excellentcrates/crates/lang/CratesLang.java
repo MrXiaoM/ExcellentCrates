@@ -37,6 +37,18 @@ public final class CratesLang implements LangContainer {
             " not found!")
         );
 
+    public static final TextLocale COMMAND_FORCE_MASS_OPEN_DESCRIPTION = LangEntry
+        .builder("crates.command.force_mass_open.description")
+        .text("Open a batch of crates for a player without cost or animation.");
+
+    public static final MessageLocale COMMAND_FORCE_MASS_OPEN_LIMIT = LangEntry
+        .builder("crates.command.force_mass_open.limit")
+        .chatMessage("Choose an amount between 1 and " + CommonPlaceholders.GENERIC_AMOUNT + ".");
+
+    public static final MessageLocale COMMAND_FORCE_MASS_OPEN_RESULT = LangEntry
+        .builder("crates.command.force_mass_open.result")
+        .chatMessage("Granted " + CommonPlaceholders.GENERIC_AMOUNT + " crate rewards to " + CommonPlaceholders.PLAYER_NAME + ".");
+
     public static final MessageLocale PIPELINE_START_OTHERS = LangEntry
         .builder("crates.pipeline.start.others")
         .chatMessage("You have started the " + TagWrappers.WHITE.wrap(SharedPlaceholders.CRATE_NAME) +

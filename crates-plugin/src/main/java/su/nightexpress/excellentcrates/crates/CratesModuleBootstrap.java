@@ -114,6 +114,7 @@ public final class CratesModuleBootstrap extends BaseModuleBootstrap {
         commandsContext.commands.registerAll(itemContext.getCommands());
         commandsContext.commands.register(editorContext.editorCommand);
         commandsContext.commands.register(pipelineContext.crateCommand);
+        commandsContext.commands.register(pipelineContext.forceMassOpenCommand);
 
         editorContext.extensions.register(openingContext.getEditorExtension());
         editorContext.extensions.register(displayEditorContext.getEditorExtension());

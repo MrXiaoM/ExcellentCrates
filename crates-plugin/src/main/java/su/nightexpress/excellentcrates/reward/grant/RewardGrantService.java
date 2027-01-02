@@ -51,11 +51,11 @@ public class RewardGrantService {
         this.processors.register(new RegisteredGrantProcessor(priority, processor));
     }
 
-    public void giveReward(Player player, Crate crate, Reward reward) {
+    public boolean giveReward(Player player, Crate crate, Reward reward) {
         RewardGrantEvent grantEvent = new RewardGrantEvent(player, crate, reward);
         Bukkit.getPluginManager().callEvent(grantEvent);
         if (grantEvent.isCancelled()) {
-            return;
+            return false;
         }
 
         PlaceholderContext placeholders = PlaceholderContext.builder()
@@ -73,5 +73,6 @@ public class RewardGrantService {
 
         RewardGrantedEvent grantedEvent = new RewardGrantedEvent(player, crate, reward);
         Bukkit.getPluginManager().callEvent(grantedEvent);
+        return true;
     }
 }

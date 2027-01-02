@@ -1,6 +1,7 @@
 package su.nightexpress.excellentcrates.crates.pipeline;
 
 import java.util.Comparator;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -58,6 +59,14 @@ public class CratePipelineService {
     }
 
     public void startPipeline(Player player, Crate crate, @Nullable Consumer<PipelineContext> consumer) {
+        this.startPipeline(player, crate, consumer, () -> {});
+    }
+
+    public void startPipeline(Player player, Crate crate, @Nullable Consumer<PipelineContext> consumer, Runnable onComplete) {
+        AtomicBoolean finished = new AtomicBoolean();
+        Runnable finish = () -> {
+            if (finished.compareAndSet(false, true)) onComplete.run();
+        };
         PipelineContext context = new DefaultPipelineContext(crate);
 
         if (consumer != null) {
@@ -67,34 +76,41 @@ public class CratePipelineService {
         List<PipelineStage> stages = this.compileStages();
         if (stages.isEmpty()) {
             LOGGER.error("Can not start pipeline for crate '{}': No pipeline stages available.", crate.id());
+            finish.run();
             return;
         }
 
         CratePipelinePreStartEvent preStartEvent = new CratePipelinePreStartEvent(player, crate, context, stages);
         Bukkit.getPluginManager().callEvent(preStartEvent);
         if (preStartEvent.isCancelled()) {
+            finish.run();
             return;
         }
 
-        this.executeChain(player, crate, context, stages, 0);
+        this.executeChain(player, crate, context, stages, 0, finish);
     }
 
     private void executeChain(Player player,
                               Crate crate,
                               PipelineContext context,
                               List<PipelineStage> stages,
-                              int index) {
+                              int index, Runnable finish) {
         if (index >= stages.size()) {
             PipelineProcessor highestPriorityProcessor = this.selectHighestPriorityProcessor(crate, context);
             if (highestPriorityProcessor == null) {
                 LOGGER.error("Can not finish pipeline for crate '{}': No pipeline processor available.",
                     crate.id()
                 );
+                finish.run();
                 return;
             }
 
             highestPriorityProcessor.process(player, context, () -> {
-                this.executors.forEach(executor -> executor.execute(player, crate, context));
+                try {
+                    this.executors.forEach(executor -> executor.execute(player, crate, context));
+                } finally {
+                    finish.run();
+                }
             });
             return;
         }
@@ -105,12 +121,12 @@ public class CratePipelineService {
 
             @Override
             public void proceed(Player player, PipelineContext context) {
-                executeChain(player, crate, context, stages, index + 1);
+                executeChain(player, crate, context, stages, index + 1, finish);
             }
 
             @Override
             public void abort() {
-                // Pipeline aborted, do nothing
+                finish.run();
             }
         });
     }

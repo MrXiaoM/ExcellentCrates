@@ -11,6 +11,7 @@ import su.nightexpress.excellentcrates.api.crate.pipeline.component.CrateRewards
 import su.nightexpress.excellentcrates.api.crate.pipeline.component.PipelineComponentKeys;
 import su.nightexpress.excellentcrates.api.crate.pipeline.context.PipelineContext;
 import su.nightexpress.excellentcrates.api.crate.pipeline.reward.PipelineReward;
+import su.nightexpress.excellentcrates.crates.batch.pipeline.component.DefaultCrateBatchPipelineComponent;
 import su.nightexpress.excellentcrates.reward.grant.RewardGrantService;
 
 @NullMarked
@@ -31,7 +32,10 @@ public class RewardGrantPipelineExecutor implements PipelineExecutor {
 
         List<PipelineReward> rewards = rewardsComponent.getTargetRewards();
         rewards.forEach(pipelineReward -> {
-            this.grantService.giveReward(player, crate, pipelineReward.getGranted());
+            if (this.grantService.giveReward(player, crate, pipelineReward.getGranted())
+                && context.getComponentOrNull(PipelineComponentKeys.BATCH) instanceof DefaultCrateBatchPipelineComponent batch) {
+                batch.recordGrant();
+            }
         });
     }
 }

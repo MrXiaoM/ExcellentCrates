@@ -24,7 +24,13 @@ public class BatchInitializePipelineStage implements PipelineStage {
 
     @Override
     public void intercept(Player player, Crate crate, PipelineContext context, PipelineChain chain) {
-        int initialAmount = this.settings.get().maxBatchSize();
+        int initialAmount = Math.max(1, this.settings.get().maxBatchSize());
+        BatchPipelineComponent preselected = context.getComponentOrNull(PipelineComponentKeys.BATCH);
+        if (preselected != null) {
+            preselected.limitMaxAllowed(initialAmount);
+            chain.proceed(player, context);
+            return;
+        }
         BatchPipelineComponent batchComponent = new DefaultCrateBatchPipelineComponent(initialAmount);
 
         context.putComponent(PipelineComponentKeys.BATCH, batchComponent);
