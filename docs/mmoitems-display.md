@@ -16,3 +16,7 @@ rewardPreview.registerItemDisplayProvider(providerId, item -> {
     // 无法解析时返回 null，ExcellentCrates 将回退到原有图标构建。
 });
 ```
+
+## 示例：分别核对展示和发放
+
+以 `SWORD:FROST_BLADE` 为例：在奖励编辑器的预览设置中选择这个模板并继承图标描述；在发放物品列表中也添加同一模板。先打开预览，确认带随机范围的词条显示范围，再在测试箱抽中该奖品，确认背包中的实际道具只显示这次生成的数值。物品引用格式由 ItemBridge 保存，不需要另加 `custom_model_data` 字段。
