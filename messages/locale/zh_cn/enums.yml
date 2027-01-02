@@ -1,0 +1,7 @@
+extension:
+  packetevents:
+    billboard:
+      HORIZONTAL: 水平
+      FIXED: 固定
+      VERTICAL: 垂直
+      CENTER: 居中

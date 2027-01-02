@@ -1,0 +1,3 @@
+effect:
+  error:
+    no_effect_component: 抽奖箱 <red>%crate_name%</red> 没有特效组件。

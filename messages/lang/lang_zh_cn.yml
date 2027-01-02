@@ -1,0 +1,1598 @@
+enums:
+  cooldown_mode:
+    CUSTOM: 自定义
+    DAILY: 每日
+plugin:
+  command:
+    root:
+      description: ExcellentCrates 主命令
+    status:
+      description: 查看插件状态
+    reload:
+      description: 重载插件
+core:
+  ui:
+    menu:
+      not_found: <red>找不到菜单 <white>%value%</white>。</red>
+    dialog:
+      not_found: <red>找不到对话框 <white>%value%</white>。</red>
+command:
+  argument:
+    name:
+      x: x
+      y: y
+      z: z
+  syntax:
+    invalid_id: <red>%input%</red> 不是有效的 ID！
+format:
+  cooldown:
+    ready: <green>就绪</green>
+    none: <green>无</green>
+    permanent: <red>永久</red>
+  location: '[%x%, %y%, %z%]'
+ui:
+  command:
+    list:
+      empty: <red>尚未设置命令。</red>
+      entry: <white><sprite:"blocks":"block/command_block_back"> /%entry%</white>
+  item:
+    placeholder:
+      Name: <red><b><red>损坏的物品</red></b></red>
+      Lore:
+      - <gray>物品数据缺失或无效。</gray>
+      - <gray></gray>
+      - <gray>如果这是自定义物品，请确认</gray>
+      - <gray>对应的物品插件已安装。</gray>
+      - <gray></gray>
+      - <gray>如果这是原版物品，</gray>
+      - <gray>可能需要换一个新物品。</gray>
+generic:
+  internal:
+    error: <red>发生内部错误，请查看服务器控制台了解详情。</red>
+  ui:
+    dialog:
+      cooldown:
+        body:
+          modes:
+            Contents:
+            - <sprite:"items":"item/clock_12"><gold>每日模式</gold>
+            - 经过「<gold>时长</gold>」指定的天数后，于<gold>午夜重置。</gold>
+            - ''
+            - <sprite:"items":"item/repeater"><green>自定义模式</green>
+            - 经过「时<green>长</green>」指定的准确秒数<green>后重置。</green>
+            Width: 200
+        input:
+          state: 状态
+          mode: 类型
+          duration: 时长
+      item:
+        body:
+          custom:
+            Contents:
+            - <gold><b>检测到自定义物品：</b></gold>
+            - 你提供的物品似乎来自 <gold>%type%</gold>。
+            - 如果识别正确，请将保存方式设为「引<green>用」。</green>
+            - 这样，物品会随原配置的修改而更新。
+            Width: 200
+          mixed:
+            Contents:
+            - <red><b>检测到混合物品：</b></red>
+            - 你提供的物品似乎属于两个或更多自定义物品提供器。
+            - 建议保留 SNBT 保存方<gold>式。</gold>
+            - 这样可以准确保存物品原有数据。
+            Width: 200
+        input:
+          saveMethod: 保存方式
+        saveMethod:
+          auto: 引用（<gold>%type%</gold>）
+          snbt: SNB<yellow>T（游戏默认</yellow>）
+crates:
+  command:
+    root:
+      description: 抽奖箱主命令。
+    editor:
+      description: 打开抽奖箱编辑器。
+    open:
+      description: 远程开启指定抽奖箱。
+    syntax:
+      invalid_crate_argument: <gray><red>%input%</red> 不是有效的抽奖箱！</gray>
+    force_mass_open:
+      description: 为指定玩家免费批量开箱，跳过动画。
+      limit: 请输入 1 到 %amount% 之间的数量。
+      result: 已发放 %amount% 份抽奖箱奖励给 %player_name%。
+  generic:
+    crate_not_found: <gray>找不到抽奖箱 <red>%value%</red>！</gray>
+  pipeline:
+    start:
+      others: 已启动抽奖箱 <white>%crate_name%</white> 的开箱流程，目标玩家为 <white>%player_name%</white>。
+      self: 已启动抽奖箱 <white>%crate_name%</white> 的开箱流程。
+  interaction:
+    action:
+      not_found: '[sound="minecraft:entity.villager.no;0.8;1.0"]找不到 ID 为 <red>%name%</red> 的交互动作。'
+    cooldown:
+      active: '[sound="minecraft:entity.villager.no;0.8;1.0"]请等待 <red>%time%</red> 后再与此抽奖箱交互。'
+  item:
+    command:
+      get:
+        description: 获取抽奖箱物品。
+        feedback: '[sound="minecraft:entity.item.pickup;0.8;1.0"]你已收到 ×<white>%amount%</white> <white>%crate_name%</white>。'
+      give:
+        description: 将抽奖箱物品交给玩家。
+        feedback: '[sound="minecraft:entity.item.pickup;0.8;1.0"]已将 ×<white>%amount%</white> <white>%crate_name%</white> 发给 <white>%player_name%</white>。'
+      drop:
+        description: 将抽奖箱物品掉落在世界中。
+        feedback: '[sound="minecraft:entity.item.pickup;0.8;1.0"]已将 ×<white>%amount%</white> <white>%crate_name%</white> 掉落在坐标 <white>%location%</white>，所在世界为 <white>%world%</white>。'
+    pipeline:
+      no_item_found: '[sound="minecraft:entity.villager.no;0.8;1.0"]你必须手持抽奖箱物品。'
+      item_taken: '[sound="minecraft:entity.item.pickup;0.8;1.0"]你使用了 <white>%item%</white>。'
+  blocks:
+    command:
+      get_block:
+        description: 获取抽奖箱方块物品。
+      assign:
+        description: 将抽奖箱绑定到手持方块。
+      syntax:
+        invalid_block_key: 无效的方块键：<red>%input%</red>。
+        invalid_block_argument: 指定的方块无效：<red>%input%</red>。
+    error:
+      no_blocks_component: '[sound="minecraft:entity.villager.no;0.8;1.0"]抽奖箱 <white>%crate_name%</white> 没有方块组件。'
+    assign:
+      no_item_in_hand: '[sound="minecraft:entity.villager.no;0.8;1.0"]手中没有可用于绑定抽奖箱的方块物品。'
+      not_a_block: '[sound="minecraft:entity.villager.no;0.8;1.0"]该物品不是受支持的方块或家具。'
+      already_assigned: '[sound="minecraft:entity.villager.no;0.8;1.0"]该方块已绑定一个抽奖箱。'
+      success: '[sound="minecraft:block.note_block.pling;0.8;1.0"]已将抽奖箱 <white>%crate_name%</white> 绑定到指定方块。'
+    link:
+      success: '[sound="minecraft:entity.experience_orb.pickup;0.8;1.0"]抽奖箱 <white>%crate_name%</white> 已关联此方块。'
+    unlink:
+      success: '[sound="minecraft:entity.item.break;0.8;1.0"]抽奖箱 <white>%crate_name%</white> 已解除对此方块的关联。'
+    item:
+      error:
+        no_item_stack: '[sound="minecraft:entity.villager.no;0.8;1.0"]无法为抽奖箱方块 <red>%value%</red> 生成物品。'
+      obtain:
+        success: '[sound="minecraft:entity.item.pickup;0.8;1.0"]你获得了抽奖箱方块物品 <white>%item%</white>。'
+      give:
+        success: '[sound="minecraft:item.armor.equip_leather;0.8;1.0"]已将抽奖箱方块物品 <white>%item%</white> 发给 <white>%player_name%</white>。'
+        notify: '[sound="minecraft:entity.item.pickup;0.8;1.0"]你收到了抽奖箱方块物品 <white>%item%</white>。'
+    editor:
+      position:
+        unlink:
+          success: '[sound="minecraft:entity.item.break;0.8;1.0"]已解除抽奖箱 <white>%crate_name%</white> 与所有方块的关联。'
+      ui:
+        extension:
+          button:
+            Name: <gradient:#15803D:#4ADE80><b>世界方块</b></gradient>
+            Lore:
+            - <gray>获取可放置的方块，</gray>
+            - <gray>以便在世界中与此抽奖箱交互，</gray>
+            - <gray><white>或解</white>除所有已放置方块的关联。</gray>
+            - ' '
+            - <gradient:#15803D:#4ADE80>→<u> 点击进入</u></gradient>
+        inventory:
+          component:
+            title: 抽奖箱编辑器 · 方块
+            button:
+              assign:
+                Name: <green><b>绑定抽奖箱</b></green>
+                Lore:
+                - <gray>为此抽奖箱创建可放置方块：</gray>
+                - <gray>将<green>物品拖到</green>此按钮上。</gray>
+              unlink:
+                Name: <red><b>解除方块关联</b></red>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 已关联：<white>%amount%</white></gray>
+                - ' '
+                - <gray>点击解除所有方块</gray>
+                - <gray>与此抽奖箱的关联。</gray>
+                - ' '
+                - <red>→<u> 点击解除关联</u></red>
+        dialog:
+          unlink:
+            title: 确认解除关联
+            content:
+              Contents: 确定要解除此抽奖箱与<red>所有方</red>块的关联吗？
+              Width: 200
+  holograms:
+    editor:
+      no_component: 抽奖箱 <red>%crate_name%</red> 没有全息显示组件。
+      toggle: <white>抽奖箱 %crate_name%</white> 的全息显示已<white>%state%</white>。
+      text: <white>已更新抽奖箱 %crate_name%</white> 的全息文本。
+      offset: <white>已更新抽奖箱 %crate_name%</white> 的全息偏移。
+      ui:
+        extension:
+          button:
+            Name: <gradient:#a8ff78:#78ffd6><b>全息显示</b></gradient>
+            Lore:
+            - <gray>配置悬浮在<aqua>此抽奖箱</aqua></gray>
+            - <gray>已放置方块上方的全息显示。</gray>
+            - ' '
+            - <gradient:#a8ff78:#78ffd6>→<u> 点击编辑</u></gradient>
+        inventory:
+          options:
+            title: 全息显示选项
+            button:
+              state:
+                Name: <soft_yellow><b>状态</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 启用：<white>%state%</white></gray>
+                - ' '
+                - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+              text:
+                Name: <soft_yellow><b>文本</b></soft_yellow>
+                Lore:
+                - '%value%'
+                - ' '
+                - <gray>要在抽奖箱上方</gray>
+                - <gray>显示的全息文本。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击编辑</u></soft_yellow>
+              offset:
+                Name: <soft_yellow><b>偏移</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>X: <white>%x%</white></gray>'
+                - '<gray><dark_gray>» </dark_gray>Y: <white>%y%</white></gray>'
+                - '<gray><dark_gray>» </dark_gray>Z: <white>%z%</white></gray>'
+                - ' '
+                - <gray>设置全息显示</gray>
+                - <gray>相对于抽奖箱</gray>
+                - <gray>的位置偏移。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击编辑</u></soft_yellow>
+              settings:
+                Name: <soft_yellow><b>设置</b></soft_yellow>
+                Lore:
+                - <gray>调整全息显示扩展</gray>
+                - <gray>提供的设置。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击打开</u></soft_yellow>
+        dialog:
+          hologram_text:
+            title: 编辑全息文本
+            body:
+              Contents:
+              - 设置抽奖箱全息显示的文本。
+              - 每行文本请另起一行。
+              - 文本支持占位符。
+              Width: 200
+            input:
+              text: 全息文本
+          hologram_offset:
+            title: 编辑全息偏移
+            body:
+              Contents:
+              - 设置抽奖箱全息显示的位置偏移。
+              - 此偏移以抽奖箱的位置为基准。
+              Width: 200
+            input:
+              x: X 轴偏移
+              y: Y 轴偏移
+              z: Z 轴偏移
+              pitch: 俯仰角
+              yaw: 偏航角
+  cooldown:
+    quota:
+      cooldown: '[sound="minecraft:entity.villager.no;0.8;1.0"]<white>%crate_name%</white> 正在冷却：<red>%time%</red>'
+  cooldowns:
+    editor:
+      no_component: 抽奖箱 <white>%crate_name%</white> 没有冷却组件。
+      ui:
+        inventory:
+          cooldowns:
+            title: 抽奖箱编辑器 · 冷却
+            global:
+              button:
+                Name: <aqua><b>全局冷却</b></aqua>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+                - ' '
+                - <gray>全局冷却适用于</gray>
+                - <gray>所有玩家。</gray>
+                - ' '
+                - <aqua>→<u> 点击编辑</u></aqua>
+            player:
+              button:
+                Name: <orange><b>玩家冷却</b></orange>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+                - ' '
+                - <gray>每位玩家</gray>
+                - <gray>独立计算冷却。</gray>
+                - ' '
+                - <orange>→<u> 点击编辑</u></orange>
+        dialog:
+          cooldown:
+            settings:
+              title: 冷却设置
+              body:
+                main: 配置冷却时间。
+                global: <aqua><b>全局冷却</b></aqua><br>适用于<aqua>所有玩</aqua><br>家。任何一位玩家开箱后，所有玩家都需等待冷却结束才能再次开箱。
+                player: <orange><b>玩家冷</b></orange><br>却单<orange>独计算。</orange><br>玩家开箱后，只有该玩家需要等待冷却，其他玩<br><gray>家不受影响。</gray>
+    ui:
+      extension:
+        button:
+          cooldowns:
+            Name: <gradient:#ffe259:#ffa751><b>冷却</b></gradient>
+            Lore:
+            - <gray>配置全<gold>局冷</gold>却<gold>和玩家</gold>冷却。</gray>
+            - <gray>玩家必须等待冷却结束，</gray>
+            - <gray>才能再次打开抽奖箱。</gray>
+            - ' '
+            - <gradient:#ffe259:#ffa751>→<u> 点击进入</u></gradient>
+rarity:
+  reward:
+    sorter:
+      rarity_id: <sprite:"items":"item/amethyst_shard">稀有度 ID
+      rarity_weight: <sprite:"items":"item/netherite_ingot">稀有度权重
+  component:
+    generic:
+      no_rarity_component: 奖励 <red>%reward_id%</red> 没有稀有度组件。
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <soft_yellow><b>稀有度</b></soft_yellow>
+            Lore:
+            - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+            - ' '
+            - <gray>配置稀有度的显示样式。</gray>
+            - <gray></gray>
+            - <gray><dark_gray>仅改变外观，不影响掉落概率。</dark_gray></gray>
+            - ' '
+            - <soft_yellow>→<u> 点击进入</u></soft_yellow>
+        inventory:
+          component:
+            title: 奖励选项 · 稀有度
+            button:
+              state:
+                Name: <soft_yellow><b>状态</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%state%</white></gray>
+                - ' '
+                - <gray>启用或禁用稀有度功能。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+              rarity:
+                Name: <soft_yellow><b>稀有度</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+                - ' '
+                - <gray>设置此奖励使用的</gray>
+                - <gray>稀有度。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击更改</u></soft_yellow>
+        dialog:
+          rarity:
+            selection:
+              title: <gold><u>选择奖励稀有度</u></gold>
+              body:
+                Contents: 选择此奖励<gold>的</gold>稀有度。
+                Width: 200
+              button:
+                rarity:
+                  unselected:
+                    Label: '%name%'
+                    Tooltip: 点击选择！
+                    Width: 150
+                  selected:
+                    Label: <green><u>%name%</u></green>
+                    Tooltip: 当前选用此稀有度。
+                    Width: 150
+animations:
+  generic:
+    no_animation_component: 抽奖箱 <white>%crate_name%</white> 没有动画组件。
+    animation_session_active: '[sound="minecraft:entity.villager.no;0.8;1.0"]请等当前动画播放完毕。'
+  pipeline:
+    invalid_animation_instantiator: 抽奖箱 <white>%crate_name%</white> 的动画配置无效，无法播放动画。
+    no_rewards_component: 抽奖箱 <white>%crate_name%</white> 缺少奖励组件，无法播放动画。
+    no_animation_component: 抽奖箱 <white>%crate_name%</white> 缺少动画组件，无法播放动画。
+  editor:
+    ui:
+      extension:
+        button:
+          Name: <gradient:#FFCC99:#FF9A76><b>开箱动画</b></gradient>
+          Lore:
+          - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+          - ' '
+          - <gray>配置开箱时播放的动画，</gray>
+          - <gray>例如 CS:GO 式转盘和滚动抽奖。</gray>
+          - <gray><dark_gray>仅改变外观，不影响抽奖结果。</dark_gray></gray>
+          - ' '
+          - <gradient:#FFCC99:#FF9A76>→<u> 点击进入</u></gradient>
+      inventory:
+        component:
+          title: 抽奖箱编辑器 · 动画
+          button:
+            state:
+              Name: <soft_yellow><b>状态</b></soft_yellow>
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 当前：<white>%state%</white></gray>
+              - ' '
+              - <gray>启用或禁用开箱动画。</gray>
+              - ' '
+              - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+            animation:
+              Name: <soft_yellow><b>动画方案</b></soft_yellow>
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+              - ' '
+              - <gray>设置开启抽奖箱时</gray>
+              - <gray>播放哪种奖励动画。</gray>
+              - ' '
+              - <soft_yellow>→<u> 点击更改</u></soft_yellow>
+      dialog:
+        profile_selection:
+          title: <gold><u>选择动画方案</u></gold>
+          body:
+            Contents:
+            - 请选择要使用<gold>的动画方案。</gold>
+            - ''
+            - 所选方案决定开箱动画的类型及具体显示效果。
+            - ''
+            - <gray>已注册类型的自定义方案可在此目录创建：/objects/</gray><gold>animations</gold>
+            Width: 200
+          button:
+            unselected:
+              Label: '%name%'
+              Tooltip: 点击选择！
+              Width: 150
+            selected:
+              Label: <green><u>%name%</u></green>
+              Tooltip: 当前选用此方案。
+              Width: 150
+cost:
+  selection:
+    not_found: 所选选项无效。
+    not_enough_funds: 你没有足够的 <red>%cost%</red>！
+    nothing_affordable: 你的余额不足，无法开启 <white>%crate_name%</white>。
+  pipeline:
+    withdrawal:
+      notify: 你花费了 <white>%cost%</white> 来开启 <white>%crate_name%</white>。
+  ui:
+    inventory:
+      categories:
+        title: 选择费用类别
+        button:
+          category:
+            Name: '%name%'
+            Lore:
+            - '%description%'
+            - ' '
+            - <soft_yellow>→<u> 点击选择</u></soft_yellow>
+      options:
+        title: 选择支付方式
+        button:
+          option:
+            Name: '%name%'
+            Lore:
+            - '%description%'
+            - ' '
+            - <gray><white>»</white> 当前持有：<white>%balance%</white></gray>
+            - <gray><white>»</white> 你可以开箱 <green>%available%</green> 次。</gray>
+            - ' '
+            - <soft_yellow>→<u> 点击选择</u></soft_yellow>
+keys:
+  command:
+    root:
+      description: 抽奖箱钥匙主命令。
+    balance:
+      description: 查看自己或其他玩家的钥匙余额。
+    give:
+      description: 给指定玩家发放钥匙。
+    giveall:
+      description: 给所有玩家发放钥匙。
+    remove:
+      description: 扣除指定玩家的钥匙。
+    drop:
+      description: 在指定位置掉落钥匙。
+    redeem:
+      description: 领取尚未领取的钥匙。
+    syntax:
+      invalid_key: 指定的钥匙无效：<red>%input%</red>
+  balance:
+    empty:
+      self: 你没有任何钥匙。
+      others: <white>%player_name%</white> 没有任何钥匙。
+    header:
+      self:
+      - '[prefix="false"]'
+      - <yellow><b>你的钥匙余额：</b></yellow>
+      - ' '
+      - <gray><i><green>I - 物品栏 </green>/ <aqua>V - 虚拟 </aqua>/ <gold>U - 待领取</gold></i></gray>
+      - ' '
+      others:
+      - '[prefix="false"]'
+      - <yellow><b><white>%player_name%</white> 的钥匙余额：</b></yellow>
+      - ' '
+      - <gray><i><green>I - 物品栏 </green>/ <aqua>V - 虚拟 </aqua>/ <gold>U - 待领取</gold></i></gray>
+      - ' '
+    inventory:
+      entry: '[prefix="false"]<dark_gray>»</dark_gray> <white>%key_name%: </white><gray><green>I:</green> <white>x%inventory%</white> / <aqua>V:</aqua> <white>x%virtual%</white> / <gold>U:</gold>
+        <white>x%unclaimed%</white></gray>'
+  key:
+    give:
+      feedback: 已将 ×<white>%amount%</white> <white>%key_name%</white> 发给 <white>%player_name%</white>。
+      notify: 你获得了 ×<white>%amount%</white> <white>%key_name%</white>。
+    giveall:
+      feedback: 已向符合条件的在线玩家发放 <white>×%amount%</white> <white>%key_name%</white>，共 <white>%total%</white> 人。
+    remove:
+      feedback: 已扣除 ×<white>%amount%</white> <white>%key_name%</white>，玩家：<white>%player_name%</white>。
+      notify: 你的 ×<white>%amount%</white> <white>%key_name%</white> 已被扣除。
+      not_enough: 玩家 <white>%player_name%</white> 没有足够的 ×<white>%amount%</white> <white>%key_name%</white> 可供扣除。
+    drop:
+      feedback: '[sound="minecraft:entity.item.pickup;0.8;1.0"]已将 ×<white>%amount%</white> <white>%key_name%</white> 掉落在坐标 <white>%location%</white>，所在世界为 <white>%world%</white>。'
+    redeem:
+      feedback: 你已领取 ×<white>%amount%</white> <white>%key_name%</white>。
+      no_keys: 你没有可领取的钥匙。
+      no_unclaimed: 你没有待领取的 <white>%key_name%</white>。
+  error:
+    inventory_space: 该玩家的物品栏空间不足。
+    item_creation_failed: 无法为 <white>%key_name%</white> 创建物品。
+  base:
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <soft_yellow><b>基础</b></soft_yellow>
+            Lore:
+            - <gray>钥匙通用设置。</gray>
+            - ' '
+            - <soft_yellow>→<u> 点击进入</u></soft_yellow>
+        inventory:
+          main:
+            title: 钥匙编辑器 · 基础设置
+            button:
+              virtual:
+                disabled:
+                  Name: <gold><b>实体钥匙</b></gold>
+                  Lore:
+                  - <gray>此钥匙为实<gold>体钥匙。</gold></gray>
+                  - ' '
+                  - <gray>实体钥匙具有</gray>
+                  - <gray>实际的物品形态，</gray>
+                  - <gray>可以存放在</gray>
+                  - <gray>箱子等常规容器</gray>
+                  - <gray>和玩家物品栏中。</gray>
+                  - ' '
+                  - <gold>→<u> 点击改为虚拟钥匙</u></gold>
+                enabled:
+                  Name: <aqua><b>虚拟钥匙</b></aqua>
+                  Lore:
+                  - <gray>此钥匙为虚<aqua>拟钥匙。</aqua></gray>
+                  - ' '
+                  - <gray>虚拟钥匙不具有</gray>
+                  - <gray>实际物品形态，数据保存在</gray>
+                  - <gray>可以存放在</gray>
+                  - <gray>数据库中。</gray>
+                  - ' '
+                  - <aqua>→<u> 点击改为实体钥匙</u></aqua>
+  display:
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <soft_yellow><b>显示设置</b></soft_yellow>
+            Lore:
+            - <gray>配置钥匙的显示效果。</gray>
+            - ' '
+            - <soft_yellow>→<u> 点击进入</u></soft_yellow>
+        inventory:
+          main:
+            title: 钥匙编辑器 · 显示设置
+            button:
+              name:
+                Name: <soft_yellow><b>显示名称</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+                - ' '
+                - <gray>设置这把钥匙显示在</gray>
+                - <gray>菜单和消息里的</gray>
+                - <gray>名称。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击更改</u></soft_yellow>
+              lore:
+                Name: <soft_yellow><b>物品描述</b></soft_yellow>
+                Lore:
+                - '%value%'
+                - '%empty-if-above%'
+                - <gray>填写显示在钥匙名称</gray>
+                - <gray>下方的说明文字。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击更改</u></soft_yellow>
+        dialog:
+          name:
+            title: <gold><u>钥匙显示名称</u></gold>
+            body:
+              Contents: 设置要显示<gold>的名称。</gold>
+              Width: 200
+            input:
+              name: <sprite:"items":"item/name_tag">显示名称
+          lore:
+            title: <gold><u>钥匙描述</u></gold>
+            body:
+              Contents: 设置物品的<gold>说明文字。</gold>
+              Width: 200
+            input:
+              lore: <sprite:"items":"item/writable_book">物品描述
+  editor:
+    ui:
+      inventory:
+        item:
+          title: 钥匙编辑器 · 物品设置
+          button:
+            icon:
+              Name: <soft_yellow><b>钥匙物品</b></soft_yellow>
+              Lore:
+              - <gray>在界面中作为钥匙图标，</gray>
+              - <gray>也可直接发到玩家物品栏中。</gray>
+              - <gray></gray>
+              - <gray><gold>双击物</gold>品栏内任意物品，</gray>
+              - <gray>即可将其设为新的钥匙物品。</gray>
+            icon_invalid:
+              Name: <red><b>钥匙物品无效</b></red>
+              Lore:
+              - <gray>当前物品数据无效。</gray>
+              - <gray>若要替换钥匙物品，</gray>
+              - <gray>请双击物品栏中</gray>
+              - <gray>任意物品。</gray>
+            stackable:
+              Name: <soft_yellow><b>物品可堆叠</b></soft_yellow>
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+              - ' '
+              - <gray>设置钥匙物品能否</gray>
+              - <gray>在玩家物品栏中堆叠。</gray>
+              - <gray></gray>
+              - <gray><dark_gray>注意：切换此项不会更新</dark_gray></gray>
+              - <gray><dark_gray>已经发放的物品。</dark_gray></gray>
+              - ' '
+              - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+            inherit_display_settings:
+              Name: <soft_yellow><b>继承显示设置</b></soft_yellow>
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+              - ' '
+              - <gray>启用后，显示名称<white>和描述将</white></gray>
+              - <gray>直接<white>采</white>用「显示设置」中的内容，</gray>
+              - <gray>而不是物品自身的数据。</gray>
+              - <gray></gray>
+              - <gray><dark_gray>更新显示文本时，</dark_gray></gray>
+              - <gray><dark_gray>无需重新保存钥匙物品。</dark_gray></gray>
+              - ' '
+              - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+      dialog:
+        item:
+          title: <gold><u>设置钥匙物品</u></gold>
+          input:
+            set_display_name: 替换钥匙名称
+            set_display_lore: 替换钥匙描述
+          body:
+            normal:
+              Contents:
+              - <soft_yellow><b>替换钥匙名称</b></soft_yellow>
+              - 启用后，用所提供物品的名称覆盖「显示设置」中的钥匙名称。
+              - ''
+              - <soft_yellow><b>替换钥匙描述</b></soft_yellow>
+              - 启用后，用所提供物品的描述覆盖「显示设置」中的钥匙描述。
+              Width: 200
+  cost:
+    error:
+      no_key_cost_component: 抽奖箱 <white>%crate_name%</white> 没有钥匙需求组件。
+      no_key_entry: 钥匙条目 <white>%value%</white> 不存在。
+      key_entry_already_exists: 钥匙条目 <white>%value%</white> 已存在。
+    display:
+      balance:
+        format: x%amount% %name%
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <gradient:#f9d423:#ff4e50><b>所需钥匙</b></gradient>
+            Lore:
+            - <gray><dark_gray>»</dark_gray> 启用：<white>%state%</white></gray>
+            - <gray><dark_gray>»</dark_gray> 当前：<white>%amount%</white></gray>
+            - ' '
+            - <gray>管理开启此抽奖箱</gray>
+            - <gray>所需的钥匙。</gray>
+            - ' '
+            - <gradient:#f9d423:#ff4e50>→<u> 点击进入</u></gradient>
+        inventory:
+          entries:
+            title: 抽奖箱编辑器 · 所需钥匙
+            button:
+              state:
+                Name: <soft_yellow><b>状态</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%state%</white></gray>
+                - ' '
+                - <gray>启用或禁用钥匙需求。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+              add_allowed:
+                Name: <green><b>添加钥匙需求</b></green>
+                Lore:
+                - <gray>使用指定种类和数量的钥匙</gray>
+                - <gray>解锁并开启此抽奖箱。</gray>
+                - ' '
+                - <gray><dark_gray>添加多种钥匙后，玩家可</dark_gray></gray>
+                - <gray><dark_gray>自行选择用哪种钥匙解锁。</dark_gray></gray>
+                - ' '
+                - <green>→<u> 点击添加</u></green>
+              add_disallowed:
+                Name: <red><b>添加钥匙需求</b></red>
+                Lore:
+                - <gray>所有可用钥匙都已添加，</gray>
+                - <gray>或者还未创建任何钥匙。</gray>
+                - <gray></gray>
+                - <gray><soft_red>请在钥匙编辑</soft_red>器创建新钥匙，</gray>
+                - <gray>然后在这里添加为开箱条件。</gray>
+              entry_valid:
+                Name: '%key_name%'
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 数量：<white>%amount%</white></gray>
+                - '%empty-if-below%'
+                - '%key_lore%'
+                - '%empty-if-above%'
+                - <gray>开启此抽奖箱</gray>
+                - <gray>需要这把钥匙。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击编辑</u></soft_yellow>
+              entry_invalid:
+                Name: <red><b>%key_id%</b></red>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 数量：<white>%amount%</white></gray>
+                - ' '
+                - <gray><red>此条目引用的钥匙</red></gray>
+                - <gray><red>无效。</red></gray>
+                - <gray></gray>
+                - <gray>请用此 ID 创建一把新钥匙，</gray>
+                - <gray>或者删除此条目。</gray>
+                - ' '
+                - <red>→<u> 点击编辑</u></red>
+          entry:
+            title: 所需钥匙 · 钥匙设置
+            button:
+              amount:
+                Name: <soft_yellow><b>所需数量</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+                - ' '
+                - <gray>设置玩家开启抽奖箱时</gray>
+                - <gray>至少需要持有几把此钥匙。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击编辑</u></soft_yellow>
+              remove:
+                Name: <red><b>移除钥匙需求</b></red>
+                Lore:
+                - <gray>从开箱费用中永久移除</gray>
+                - <gray>此钥匙需求。</gray>
+                - ' '
+                - <gray><dark_gray>不会删除或修改钥匙本身。</dark_gray></gray>
+                - ' '
+                - <red>→<u> 点击移除</u></red>
+        dialog:
+          add:
+            entry:
+              title: <gold><u>添加钥匙需求</u></gold>
+              body:
+                Contents:
+                - 请选择要使用的钥<gold>匙。</gold>
+                - ''
+                - <gray>使用 /cratekey edito</gray>r<gold> 创建自己的钥匙。</gold>
+                Width: 200
+              button:
+                key:
+                  Label: '%key_name%'
+                  Tooltip: 点击选择！
+                  Width: 150
+          remove:
+            entry:
+              title: <red><u>移除钥匙需求</u></red>
+              body:
+                Contents:
+                - 确定要移除此钥匙条目吗？
+                - 此操作<red>无法撤销。</red>
+                - ''
+                - <gray>不会删除或修改钥匙本身。</gray>
+                Width: 200
+          entry:
+            amount:
+              title: <gold><u>所需钥匙数量</u></gold>
+              body:
+                Contents:
+                - 输入所需的钥<gold>匙数量。</gold>
+                - ''
+                - <gray>玩家至少要持有指定数量的钥匙，才能解锁并开启抽奖箱。</gray>
+                Width: 200
+              input:
+                amount: <sprite:"items":"item/repeater">所需数量
+preview:
+  command:
+    preview:
+      description: 预览抽奖箱。
+      self: 已打开 <white>%crate_name%</white> 的预览。
+      others: 已将 <white>%crate_name%</white> 的预览展示给 <white>%player_name%</white>。
+  error:
+    no_preview_component: 抽奖箱 <white>%crate_name%</white> 未设置预览。
+    preview_not_found: 找不到预览 <white>%value%</white>。
+    preview_inventory_not_opened: 无法打开预览菜单。
+  component:
+    generic:
+      no_preview_component: 抽奖箱 <white>%crate_name%</white> 没有预览组件。
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <gradient:#00c6ff:#0072ff><b>奖励预览</b></gradient>
+            Lore:
+            - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+            - ' '
+            - <gray>设置预览界面，以便</gray>
+            - <gray>玩家查看可能获得的奖励。</gray>
+            - ' '
+            - <gradient:#00c6ff:#0072ff>→<u> 点击进入</u></gradient>
+        inventory:
+          component:
+            title: 抽奖箱编辑器 · 预览
+            button:
+              state:
+                Name: <soft_yellow><b>状态</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%state%</white></gray>
+                - ' '
+                - <gray>启用或禁用奖励预览。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+              preview:
+                Name: <soft_yellow><b>预览</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+                - ' '
+                - <gray>设置预览的</gray>
+                - <gray>显示样式。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击更改</u></soft_yellow>
+        dialog:
+          preview_selection:
+            title: <gold><u>选择预览方案</u></gold>
+            body:
+              Contents:
+              - 请选择要使用的<gold>预览方案。</gold>
+              - ''
+              - 所选方案决定预览的整体样式和奖励布局。
+              - ''
+              - <gray>已注册类型的自定义方案可在此目录创建：/objects</gray><gold>/preview</gold>
+              Width: 200
+            button:
+              preview:
+                unselected:
+                  Label: '%name%'
+                  Tooltip: 点击选择！
+                  Width: 150
+                selected:
+                  Label: <green><u>%name%</u></green>
+                  Tooltip: 当前选用此方案。
+                  Width: 150
+rewards:
+  command:
+    root:
+      description: 管理抽奖箱奖励的主命令。
+  generic:
+    reward_not_found: 找不到 ID 为 <red>%value%</red> 的奖励。
+    reward_command_bundle_not_found: 找不到 ID 为 <red>%value%</red> 的奖励命令组。
+  error:
+    reward_not_found: 找不到 ID 为 <red>%value%</red> 的奖励。
+    reward_already_added: ID 为 <red>%value%</red> 的奖励已添加。
+    no_rewards_component: 抽奖箱 <white>%crate_name%</white> 没有奖励组件。
+  evaluation:
+    no_rewards: '[sound="minecraft:entity.villager.no;0.8;1.0"]抽奖箱 <white>%crate_name%</white> 暂无可供你抽取的奖励。'
+  grant:
+    notify: 你获得了 <white>%reward_name%</white>，来自 <white>%crate_name%</white>！
+  editor:
+    sorter:
+      id: <sprite:"items":"item/name_tag">奖励 ID
+      weight: <sprite:"items":"item/iron_ingot">奖励权重
+      chance: <sprite:"blocks":"block/target_top">奖励概率
+    error:
+      no_sorter: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>找不到 ID 为 <red>%value%</red> 的奖励排序方式。</gray>'
+    creation:
+      id_generation:
+        failed: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>无法为此物品生成唯一奖励 ID：<white>%item%</white>。</gray>'
+      invalid_id: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>指定的奖励 ID 无效：<white>%value%</white>。</gray>'
+      duplicated_id: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>ID 为 <white>%value%</white> 的奖励已存在。</gray>'
+    deletion:
+      failure: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>无法删除 ID 为 <white>%reward_id%</white> 的奖励。</gray>'
+    ui:
+      inventory:
+        browse:
+          title: 奖励编辑器 · 所有奖励
+          button:
+            reward:
+              Name: '%reward_name%'
+              Lore:
+              - '%reward_description%'
+              - '%empty-if-above%'
+              - <gray><dark_gray>» </dark_gray>ID：<white>%reward_id%</white></gray>
+              - <gray><dark_gray>»</dark_gray> 权重：<white>%reward_weight%</white></gray>
+              - <gray><dark_gray>»</dark_gray> 稀有度：<white>%reward_rarity%</white></gray>
+              - <gray><dark_gray>»</dark_gray> 抽中概率：<white>%reward_roll_chance%%</white></gray>
+              - ' '
+              - <soft_yellow>→<u> 点击编辑</u></soft_yellow>
+            creation:
+              Name: <green><b>创建奖励</b></green>
+              Lore:
+              - <gray>若要手动创建并配置奖励，</gray>
+              - <gray>请将要<green>用作奖励的物品</green></gray>
+              - <gray>拖到此栏位。</gray>
+            quick_mode:
+              Name: <aqua><b>快速模式</b></aqua>
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+              - ' '
+              - <gray>启用后，可通过双击</gray>
+              - <gray>物品栏中<aqua>的物品</aqua></gray>
+              - <gray>快速创建奖励。</gray>
+              - ' '
+              - <aqua>→<u> 点击切换</u></aqua>
+            sort:
+              Name: <gold><b>奖励排序</b></gold>
+              Lore:
+              - <gray>按权重、稀有度、抽中概率等</gray>
+              - <gray>条件整理并排列</gray>
+              - <gray>你的奖励。</gray>
+              - ' '
+              - <gold>→<u> 点击排序</u></gold>
+        options:
+          title: 奖励编辑器 · 选项
+          button:
+            weight:
+              Name: <aqua><b>权重</b></aqua>
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 权重：<white>%reward_weight%</white></gray>
+              - <gray><dark_gray>»</dark_gray> 抽中概率：<white>%reward_roll_chance%%</white></gray>
+              - ' '
+              - <gray>抽中概率取决于此奖励权重</gray>
+              - <gray>在总权重中的占比。</gray>
+              - ' '
+              - <aqua>→<u> 点击编辑</u></aqua>
+            preview:
+              Name: <soft_yellow><b>预览设置</b></soft_yellow>
+              Lore:
+              - <gray>配置奖励的显示效果，</gray>
+              - <gray>包括名称<white>、</white>描<white>述</white>和图<white>标。</white></gray>
+              - ' '
+              - <soft_yellow>→<u> 点击进入</u></soft_yellow>
+            delete:
+              Name: <red><b>删除奖励</b></red>
+              Lore:
+              - <gray>永久删除此奖励。</gray>
+              - ' '
+              - <red>→<u> 点击删除</u></red>
+            item_content:
+              Name: <soft_yellow><b>发放物品</b></soft_yellow>
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 物品：<white>%amount%</white></gray>
+              - ' '
+              - <gray>配置中奖时</gray>
+              - <gray>直接发放到玩家物品栏</gray>
+              - <gray>的实体物品。</gray>
+              - ' '
+              - <soft_yellow>→<u> 点击进入</u></soft_yellow>
+        preview:
+          title: 奖励编辑器 · 预览
+          button:
+            name:
+              Name: <soft_yellow><b>显示名称</b></soft_yellow>
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+              - ' '
+              - <gray>设置这把钥匙显示在</gray>
+              - <gray>给此奖励在菜单中显示。</gray>
+              - <gray>名称。</gray>
+              - ' '
+              - <soft_yellow>→<u> 点击更改</u></soft_yellow>
+            lore:
+              Name: <soft_yellow><b>物品描述</b></soft_yellow>
+              Lore:
+              - '%value%'
+              - '%empty-if-above%'
+              - <gray>填写显示在钥匙名称</gray>
+              - <gray>显示在奖励名称下方。</gray>
+              - ' '
+              - <soft_yellow>→<u> 点击更改</u></soft_yellow>
+            icon:
+              Name: <soft_yellow><b>图标</b></soft_yellow>
+              Lore:
+              - <gray>设置主要显示图标。</gray>
+              - <gray>图标可以与中奖时发放的</gray>
+              - <gray>物品完全不同。</gray>
+              - <gray></gray>
+              - <gray><gold>双击物</gold>品栏内任意物品，</gray>
+              - <gray>即可将其设为预览图标。</gray>
+            inherit_icon_meta:
+              Name: <soft_yellow><b>继承图标数据</b></soft_yellow>
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+              - ' '
+              - <gray>启用后，显示名称<white>和描述将</white></gray>
+              - <gray>和<white>描</white>述将直接取自所选</gray>
+              - <gray>图标，而不是手动输入的文字。</gray>
+              - ' '
+              - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+        items:
+          title: 奖励选项 · 发放物品
+          button:
+            add:
+              available:
+                Name: <green><b>添加物品</b></green>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 已添加物品：<white>%current%/%max%</white></gray>
+                - ' '
+                - <gray><green>双击物品</green>栏中的</gray>
+                - <gray>任意物品，即可将其</gray>
+                - <gray>添加到此奖励。</gray>
+                - <gray></gray>
+                - <gray>对物品<red>按下 [<key:key.drop></red>] 键，</gray>
+                - <gray>即可从奖励中移除它。</gray>
+              unavailable:
+                Name: <red><b>添加物品</b></red>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 已添加物品：<white>%current%/%max%</white></gray>
+                - ' '
+                - <gray>已达到物品添加上限。</gray>
+                - ' '
+                - <gray>对物品<red>按下 [<key:key.drop></red>] 键，</gray>
+                - <gray>即可从奖励中移除它。</gray>
+      dialog:
+        manual_creation:
+          title: <green><u>创建奖励</u></green>
+          body:
+            Contents:
+            - 你正在设置一个<green>新奖励。</green>
+            - 请确认显示的图标与所需物品一致。
+            - ''
+            - <gray>如有需<gold>要，</gold>请修改奖<red>励 ID；</red>创建后无法更改。</gray>
+            - ''
+            - <gray>若该物品是主要奖励，可勾<yellow>选「加入发</yellow>放物品」，避免之后手动添加。</gray>
+            Width: 200
+          input:
+            id: <sprite:"items":"item/name_tag">奖励 ID
+            add_given_items: <sprite:"items":"item/chest_minecart">加入发放物品
+        deletion:
+          title: <red><u>删除奖励</u></red>
+          icon:
+            Name: '%reward_name%'
+            Lore:
+            - '%reward_description%'
+            - '%empty-if-above%'
+            - <gray><dark_gray>» </dark_gray>ID：<white>%reward_id%</white></gray>
+            - <gray><dark_gray>»</dark_gray> 权重：<white>%reward_weight%</white></gray>
+            - <gray><dark_gray>»</dark_gray> 稀有度：<white>%reward_rarity%</white></gray>
+            - <gray><dark_gray>»</dark_gray> 抽中概率：<white>%reward_roll_chance%%</white></gray>
+          body:
+            Contents:
+            - 确定要删除此奖励吗？
+            - ''
+            - <gray>此操作无<red>法撤销。</red></gray>
+            - <gray>请仔细确认后再继续。</gray>
+            Width: 200
+        sort:
+          title: <gold><u>奖励排序</u></gold>
+          body:
+            Contents:
+            - 选择奖励的排序依据。
+            - ''
+            - <gray>排序将影响奖励的显示顺序。</gray>
+            Width: 200
+          input:
+            invert: <sprite:"items":"item/comparator">反向排序
+        preview_name:
+          title: <gold><u>奖励显示名称</u></gold>
+          body:
+            Contents: 设置要显示<gold>的名称。</gold>
+            Width: 200
+          input:
+            name: <sprite:"items":"item/name_tag">显示名称
+        preview_lore:
+          title: <gold><u>奖励描述</u></gold>
+          body:
+            Contents: 设置物品的<gold>说明文字。</gold>
+            Width: 200
+          input:
+            lore: <sprite:"items":"item/writable_book">物品描述
+        item_add:
+          title: <gold><u>添加奖励物品</u></gold>
+          body: 请选择物品<gold>保存方式。</gold>
+        weight:
+          title: <gold><u>奖励权重</u></gold>
+          body:
+            Contents:
+            - 设置奖励<gold>的权重。</gold>
+            - ''
+            - <gray>为了便于配置，建议让总权重为 100<white>，</white>这样各项权重就直接对应抽中概率。</gray>
+            - ''
+            - <gray>抽奖箱当前总权重：</gray><aqua>%crate_total_rewards_weight%</aqua>
+            - <gray>此奖励当前抽中概率：</gray><aqua>%reward_roll_chance%%</aqua>
+            Width: 200
+          input:
+            weight: <sprite:"items":"item/iron_ingot">权重
+    items:
+      remove:
+        invalid_index: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>指定的物品索引无效：<white>%value%</white>。</gray>'
+  broadcast:
+    error:
+      no_broadcast_component: 奖励 <white>%reward_name%</white> 没有广播组件。
+    ui:
+      extension:
+        button:
+          Name: <soft_yellow><b>广播设置</b></soft_yellow>
+          Lore:
+          - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+          - ' '
+          - <gray>配置此奖励的广播。</gray>
+          - ' '
+          - <soft_yellow>→<u> 点击编辑</u></soft_yellow>
+    editor:
+      ui:
+        inventory:
+          settings:
+            title: 奖励选项 · 广播
+            button:
+              state:
+                Name: <soft_yellow><b>状态</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%state%</white></gray>
+                - ' '
+                - <gray>设置抽中此奖励时</gray>
+                - <gray>是否向所有玩家广播。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+  component:
+    editor:
+      ui:
+        extension:
+          button:
+            reward_settings:
+              Name: <gradient:#48cae4:#0096c7><b>奖励设置</b></gradient>
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 奖励：<white>%amount%</white></gray>
+              - ' '
+              - <gray>管理抽奖箱的可能掉落，</gray>
+              - <gray>包括数<aqua>量、</aqua><aqua>概率</aqua></gray>
+              - <gray>以及各项奖励的属性。</gray>
+              - ' '
+              - <gradient:#48cae4:#0096c7>→<u> 点击编辑</u></gradient>
+        inventory:
+          settings:
+            title: 抽奖箱编辑器 · 奖励设置
+            button:
+              rewards:
+                Name: <orange><b>奖励</b></orange>
+                Lore:
+                - <gray>在这里创建、配置和管理</gray>
+                - <gray>抽奖箱的全部奖励。</gray>
+                - ' '
+                - <orange>→<u> 点击进入</u></orange>
+              roll_count:
+                Name: <gold><b>抽取次数</b></gold>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+                - ' '
+                - <gray>设置每次开箱</gray>
+                - <gray>抽取并发放多少份奖励。</gray>
+                - ' '
+                - <gold>→<u> 点击编辑</u></gold>
+        dialog:
+          roll_count:
+            title: <gold><u>奖励抽取次数</u></gold>
+            body:
+              Contents:
+              - 设置每次开箱<gold>的抽取次数。</gold>
+              - ''
+              - <gray>决定每次开箱抽取多少份奖励。</gray>
+              - ''
+              - <red>注</red><gray>意：若奖励因冷却、抽取上限或其他限制而不可用，实际发放数量可能不足。</gray>
+              Width: 200
+            input:
+              amount: <sprite:"items":"item/comparator">抽取次数
+  commands:
+    give_mode:
+      NORMAL: 普通
+      CHANCE: 概率
+      WEIGHTED: 加权
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <soft_yellow><b>命令</b></soft_yellow>
+            Lore:
+            - <gray><dark_gray>»</dark_gray> 命令池：<white>%amount%</white></gray>
+            - ' '
+            - <gray>配置中奖后执行的命令池，</gray>
+            - <gray>可设置权重、<gold>执行</gold><gold>模式</gold></gray>
+            - <gray>和抽取轮数。</gray>
+            - ' '
+            - <soft_yellow>→<u> 点击进入</u></soft_yellow>
+        inventory:
+          commands:
+            title: 奖励选项 · 命令
+            bundle:
+              Name: '<soft_yellow><b>命令池 #%value%</b></soft_yellow>'
+              Lore:
+              - <gray><dark_gray>»</dark_gray> 权重：<white>%weight%</white></gray>
+              - <gray><dark_gray>»</dark_gray> 命令：<white></white></gray>
+              - '%values%'
+              - ' '
+              - <gray>按下 <red>[<key:key.drop></red>] 键删除此命令池。</gray>
+            button:
+              state:
+                Name: <soft_yellow><b>状态</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 状态：<white>%value%</white></gray>
+                - ' '
+                - <gray>启用或禁用奖励命令。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+              iterations:
+                Name: <soft_yellow><b>命令池抽取轮数</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+                - ' '
+                - <gray>设置中奖时对命令池</gray>
+                - <gray>进行几轮抽取。</gray>
+                - <gray></gray>
+                - <gray><dark_gray>建议配合加<white>权模</white>式使用，</dark_gray></gray>
+                - <gray><dark_gray>每轮随机选出一个命令池。</dark_gray></gray>
+                - ' '
+                - <soft_yellow>→<u> 点击编辑</u></soft_yellow>
+              give_mode:
+                Name: <soft_yellow><b>执行模式</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+                - ' '
+                - <gray>决定如何选择</gray>
+                - <gray>并执行命令池。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击编辑</u></soft_yellow>
+              add:
+                available:
+                  Name: <green><b>添加命令池</b></green>
+                  Lore:
+                  - <gray><dark_gray>»</dark_gray> 已添加命令池：<white>%current%/%max%</white></gray>
+                  - ' '
+                  - <gray><green>点击</green>此按钮，为奖励</gray>
+                  - <gray>添加新的命令池。</gray>
+                  - <gray></gray>
+                  - <gray>对命令池<red>按下 [<key:key.drop></red>] 键，</gray>
+                  - <gray>即可从奖励中移除它。</gray>
+                unavailable:
+                  Name: <red><b>添加命令池</b></red>
+                  Lore:
+                  - <gray><dark_gray>»</dark_gray> 已添加命令池：<white>%current%/%max%</white></gray>
+                  - ' '
+                  - <gray>已达到命令池数量上限。</gray>
+                  - <gray></gray>
+                  - <gray>对命令池<red>按下 [<key:key.drop></red>] 键，</gray>
+                  - <gray>即可从奖励中移除它。</gray>
+        dialog:
+          commands:
+            iterations:
+              title: <gold><u>命令池抽取轮数</u></gold>
+              body:
+                Contents:
+                - 设置命令池<gold>抽取轮数。</gold>
+                - ''
+                - 决定中奖时对命令池进行几轮抽取。
+                - ''
+                - <gray>适合加权<white>模式</white>：每轮按相对权重随机选出一个命令池。</gray>
+                Width: 200
+              input:
+                amount: <sprite:"items":"item/repeater">命令池抽取轮数
+            give_mode:
+              title: <gold><u>命令执行模式</u></gold>
+              body:
+                Contents:
+                - 请选择<gold>命令池的</gold>执行模式。
+                - ''
+                - <white><b>普通：</b></white>
+                - <gray>按顺序执行所有命令池。</gray>
+                - ''
+                - <white><b>加权：</b></white>
+                - <gray>按相对权重随机选择一个命令池。</gray>
+                - ''
+                - <white><b>概率：</b></white>
+                - <gray>按顺序检查各命令池，每个池按自身概率独立判定是否执行。</gray>
+                - <gray>在此<white>模式下</white>，「权重」填写的是<white>概率百</white>分比。</gray>
+                Width: 200
+              input:
+                mode: <sprite:"blocks":"block/observer_back_on">执行模式
+            pool:
+              title: <gold><u>命令池设置</u></gold>
+              body:
+                main:
+                  Contents:
+                  - 设置此<gold>命令池。</gold>
+                  - ''
+                  - 在「命令」字段输入控<white>制台命</white>令。
+                  - <gray>支持抽奖箱、奖励、玩家和<aqua> P</aqua>l<aqua>ace</aqua>h<aqua>old</aqua>erA<aqua>PI 占位符。</aqua></gray>
+                  - <gray>详情<green><u><click:open_url:"https://nightexpressdev.com/excellentcrates">请参阅</click></u></green>文档。</gray>
+                  Width: 200
+                weight:
+                  Contents: <gray><white>权重或概</white>率仅在加权及<white>概率</white>执<white>行模</white>式下使用。</gray>
+                  Width: 200
+              input:
+                commands: <sprite:"blocks":"block/command_block_back">命令
+                weight: <sprite:"items":"item/iron_ingot">权重 / 概率
+              delete:
+                title: <red><u>删除命令池</u></red>
+                body:
+                  Contents:
+                  - 确定要删除此命令池吗？
+                  - ''
+                  - <gray>此操作无<red>法撤销。</red></gray>
+                  - <gray>请仔细确认后再继续。</gray>
+                  Width: 200
+  items:
+    error:
+      no_items_component: 奖励 <white>%reward_name%</white> 没有物品组件。
+  cooldowns:
+    error:
+      no_cooldown_component: 奖励 <white>%reward_name%</white> 没有冷却组件。
+    ui:
+      extension:
+        button:
+          cooldowns:
+            Name: <soft_yellow><b>冷却</b></soft_yellow>
+            Lore:
+            - <gray>配置全<yellow>局与</yellow>玩<yellow>家冷</yellow>却，</gray>
+            - <gray>限制一段时间内</gray>
+            - <gray>获得此奖励的频率。</gray>
+            - ' '
+            - <soft_yellow>→<u> 点击编辑</u></soft_yellow>
+    editor:
+      ui:
+        inventory:
+          cooldowns:
+            title: 奖励选项 · 冷却
+            global:
+              button:
+                Name: <aqua><b>全局冷却</b></aqua>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+                - ' '
+                - <gray>设置此奖励的</gray>
+                - <gray>全局冷却。</gray>
+                - ' '
+                - <aqua>→<u> 点击编辑</u></aqua>
+            player:
+              button:
+                Name: <orange><b>玩家冷却</b></orange>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+                - ' '
+                - <gray>设置此奖励的玩家冷却。</gray>
+                - <gray>全局冷却。</gray>
+                - ' '
+                - <orange>→<u> 点击编辑</u></orange>
+        dialog:
+          cooldown:
+            settings:
+              title: <gold><u>奖励冷却选项</u></gold>
+              body:
+                main: 配置冷却时间。
+                global: <aqua><b>全局冷却适</b></aqua><br>用于所<aqua>有玩家</aqua><br>。任何一位玩家中奖后，所有玩家都必须等待冷却结束，才能再次获得此奖励。
+                player: <orange><b>玩家冷</b></orange><br>却单<orange>独计算。</orange><br>中奖后，只有该玩家需要等待冷却结束，其他玩<br><gray>家不受影响。</gray>
+  limits:
+    generic:
+      no_limit_component: 奖励 <red>%reward_id%</red> 没有限额组件。
+    alternative_reward_evaluation_failed: 无法判定部分奖励，请稍后重试。
+    ui:
+      extension:
+        button:
+          limits:
+            Name: <soft_yellow><b>中奖限额</b></soft_yellow>
+            Lore:
+            - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+            - ' '
+            - <gray>设置全<aqua>局及</aqua>玩家<aqua>中奖</aqua>上限，</gray>
+            - <gray>永久限制此奖励</gray>
+            - <gray>可被领取的次数。</gray>
+            - ' '
+            - <soft_yellow>→<u> 点击进入</u></soft_yellow>
+    editor:
+      ui:
+        inventory:
+          limits:
+            title: 奖励选项 · 限额
+            button:
+              state:
+                Name: <soft_yellow><b>状态</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+                - ' '
+                - <gray>启用或禁用限额功能。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+              global:
+                Name: <aqua><b>全局限额</b></aqua>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+                - ' '
+                - <gray>设置全局限额，</gray>
+                - <gray>全局冷却。</gray>
+                - ' '
+                - <aqua>→<u> 点击编辑</u></aqua>
+              individual:
+                Name: <orange><b>个人限额</b></orange>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+                - ' '
+                - <gray>设置每位玩家的限额，</gray>
+                - <gray>全局冷却。</gray>
+                - ' '
+                - <orange>→<u> 点击编辑</u></orange>
+              alternative_state:
+                Name: <soft_yellow><b>替代奖励状态</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+                - ' '
+                - <gray>启用后，若原奖励</gray>
+                - <gray>已达到领取上限，</gray>
+                - <gray>玩家会收到替代奖励。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+              alternative_reward_id:
+                Name: <soft_yellow><b>替代奖励 ID</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%value%</white></gray>
+                - ' '
+                - <gray>设置原奖励达到上限时</gray>
+                - <gray>发放的替代奖励</gray>
+                - <gray>的 ID。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击编辑</u></soft_yellow>
+          alternative_reward:
+            title: 奖励限额 · 选择替代奖励
+            button:
+              reward:
+                Name: '%reward_name%'
+                Lore:
+                - '%reward_description%'
+                - ' '
+                - <soft_yellow>→<u> 点击选择</u></soft_yellow>
+        dialog:
+          limit_options:
+            title: <gold><u>奖励限额选项</u></gold>
+            body:
+              main:
+                Contents:
+                - <gold><b>数量</b></gold>
+                - 设置此奖励最多能获得多少次。
+                Width: 200
+              global:
+                Contents:
+                - <aqua><b>全局限额</b></aqua>
+                - 适用于所<aqua>有玩家。</aqua>
+                - 任意玩家合计抽中达到指定次数后，所有玩家都无法再获得此奖励。
+                Width: 200
+              player:
+                Contents:
+                - <orange><b>玩家限额</b></orange>
+                - 适用于<orange>单个玩家。</orange>
+                - 该玩家抽中次数达到上限后，将无法再获得此奖励。
+                - <gray>其他玩家不受影响。</gray>
+                Width: 200
+              alternative:
+                Contents:
+                - <purple><b>替代奖励</b></purple>
+                - 可设置在原奖励达到上限时发放的替代奖励。
+                - 替代奖励不检查它自身的限额和要求。
+                - ''
+                - <gray>这样，即使受限奖励再次被抽中，也能为玩家发放替代奖励。</gray>
+                Width: 200
+            input:
+              enabled: <sprite:"items":"item/lantern">已启用
+              amount: <sprite:"items":"item/repeater">数量
+  selectable:
+    error:
+      no_selectable_component: 抽奖箱 <white>%crate_name%</white> 没有可选奖励组件。
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <gradient:#209CFF:#68E0CF><b>可选奖励</b></gradient>
+            Lore:
+            - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+            - ' '
+            - <gray>让玩家手动挑选想要的奖励，</gray>
+            - <gray>而不是随机抽取。</gray>
+            - <gray></gray>
+            - <gray><dark_gray>可选数量在「奖励」中<white>设置。</white></dark_gray></gray>
+            - ' '
+            - <gradient:#209CFF:#68E0CF>→<u> 点击进入</u></gradient>
+        inventory:
+          settings:
+            title: 抽奖箱编辑器 · 可选奖励
+            button:
+              state:
+                Name: <soft_yellow><b>状态</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%state%</white></gray>
+                - ' '
+                - <gray>启用或禁用可选奖励。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+effect:
+  component:
+    generic:
+      no_effect_component: 抽奖箱 <red>%crate_name%</red> 没有特效组件。
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <gradient:#FF4500:#FF8C00><b>方块特效</b></gradient>
+            Lore:
+            - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+            - ' '
+            - <gray>配置此抽奖<orange>箱放置在世</orange>界中的</gray>
+            - <gray>方块所产生的粒子特效。</gray>
+            - ' '
+            - <gradient:#FF4500:#FF8C00>→<u> 点击进入</u></gradient>
+        inventory:
+          component:
+            title: 抽奖箱编辑器 · 方块特效
+            button:
+              state:
+                Name: <soft_yellow><b>状态</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%state%</white></gray>
+                - ' '
+                - <gray>启用或禁用方块特效。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击切换</u></soft_yellow>
+              model_set:
+                Name: <soft_yellow><b>特效模型</b></soft_yellow>
+                Lore:
+                - <gray><dark_gray>»</dark_gray> 当前：<white>%name%</white></gray>
+                - ' '
+                - <gray>设置预览的</gray>
+                - <gray>以及粒子样式。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击更改</u></soft_yellow>
+              model_unset:
+                Name: <soft_yellow><b>特效模型</b></soft_yellow>
+                Lore:
+                - <red>未选择模型，或</red>
+                - <red>所选模型无效。</red>
+                - ' '
+                - <soft_yellow>→<u> 点击更改</u></soft_yellow>
+              settings:
+                Name: <soft_yellow><b>模型设置</b></soft_yellow>
+                Lore:
+                - <gray>打开此特效的模型设置。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击打开</u></soft_yellow>
+              spawn_options:
+                Name: <soft_yellow><b>生成选项</b></soft_yellow>
+                Lore:
+                - <gray>打开此特效的粒子生成选项。</gray>
+                - ' '
+                - <soft_yellow>→<u> 点击打开</u></soft_yellow>
+        dialog:
+          model:
+            select:
+              title: <gold><u>选择特效模型</u></gold>
+              body:
+                Contents:
+                - 请选择要使用的<gold>特效模型。</gold>
+                - ''
+                - 所选模型决定特效的整体样式、运动轨迹和粒子构成。
+                Width: 200
+              button:
+                model:
+                  unselected:
+                    Label: '%name%'
+                    Tooltip: 点击选择。
+                    Width: 150
+                  selected:
+                    Label: <green><u>%name%</u></green>
+                    Tooltip: 当前选用此特效方案。
+                    Width: 150

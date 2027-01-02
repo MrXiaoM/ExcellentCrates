@@ -1,0 +1,104 @@
+extension:
+  packetevents:
+    dialog:
+      hologram_settings:
+        title: <gold><u>全息显示设置</u></gold>
+        body:
+        - 按需调整全息显示设置。
+        input:
+          billboard: 朝向模式
+          shadow: 阴影
+          see_through: 穿透显示
+          scale: 缩放
+          line_width: 行宽
+          text_opacity: 文字不透明度
+          background_color: 背景颜色（R、G、B、A）
+effect:
+  extension:
+    button:
+      name: <c:#F5CF27><b>方块特效</b></c>
+      lore:
+      - <gray><dark_gray>»</dark_gray> 状态：<white>%state%</white></gray>
+      - ''
+      - <gray>配置此抽奖<orange>箱放置在世</orange>界中的</gray>
+      - <gray>方块所产生的粒子特效。</gray>
+      - ''
+      - <gradient:#FF4500:#FF8C00>→<u> 点击进入</u></gradient>
+  effect:
+    component:
+      editor:
+        ui:
+          inventory:
+            component:
+              title: 抽奖箱编辑器 · 方块特效
+  inventory:
+    editor:
+      button:
+        state:
+          name: <c:#F5CF27><b>状态</b></c>
+          lore:
+          - <gray><dark_gray>»</dark_gray> 当前：<white>%state%</white></gray>
+          - ''
+          - <gray>启用或禁用方块特效。</gray>
+          - ''
+          - <c:#F5CF27>→<u> 点击切换</u></c>
+        model_set:
+          name: <c:#F5CF27><b>特效模型</b></c>
+          lore:
+          - <gray><dark_gray>»</dark_gray> 当前：<white>%name%</white></gray>
+          - ''
+          - <gray>设置特效的外观</gray>
+          - <gray>以及粒子样式。</gray>
+          - ''
+          - <c:#F5CF27>→<u> 点击更改</u></c>
+        model_unset:
+          name: <c:#F5CF27><b>特效模型</b></c>
+          lore:
+          - <red>未选择模型，或</red>
+          - <red>所选模型无效。</red>
+          - ''
+          - <c:#F5CF27>→<u> 点击更改</u></c>
+        settings:
+          name: <c:#F5CF27><b>模型设置</b></c>
+          lore:
+          - <gray>打开此特效的模型设置。</gray>
+          - ''
+          - <c:#F5CF27>→<u> 点击打开</u></c>
+  dialog:
+    model:
+      select:
+        title: <gold><u>选择特效模型</u></gold>
+        body:
+        - 请选择要使用的<gold>特效模型。</gold>
+        - ''
+        - 所选模型决定特效的整体样式、运动轨迹和粒子构成。
+        button:
+          model:
+            unselected:
+              label: '%name%'
+              tooltip: 点击选择。
+            selected:
+              label: <green><u>%name%</u></green>
+              tooltip: 当前选用此特效方案。
+      editor:
+        title: <gold><u>特效模型设置</u></gold>
+        body_main:
+        - 编辑所选<gold>特效模型</gold>的设置。
+        - ''
+        - <gold>粒子字段</gold>需要有效的粒子 NBT 字符串，可用在线工具生成。
+        - '示例工具：<green><u><hover:show_text:"点击打开链接"><click:open_url:"https://www.mc-craft.com/blog/en/particle-generator">MC-Craft.com</click></hover></u></green>、<green><u><hover:show_text:"点击打开链接"><click:open_url:"https://mccommand.net/particle">MCCommand.net</click></hover></u></green>'
+        body_error:
+        - <red>%error%</red>
+        input:
+          base_particle: <sprite:"particles":"flame">基础粒子
+    spawn:
+      options:
+        title: <gold><u>生成选项</u></gold>
+        body:
+        - 设置所选<gold>特效模型</gold>的粒子生成选项。
+        input:
+          count: 数量
+          spread_x: X 轴扩散
+          spread_y: Y 轴扩散
+          spread_z: Z 轴扩散
+          speed: 速度

@@ -1,5 +1,6 @@
 package su.nightexpress.excellentcrates.engine.locale;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Supplier;
 
@@ -22,6 +23,7 @@ public class PluginLocaleBootstrapContext extends NamedBootstrapContext {
     private static final String     NAME = "Plugin Locale";
 
     private static final String DIR_LOCALE = "locale";
+    private static final String DEFAULT_LOCALE = "en_us";
 
     public final LocaleRegistry          registry;
     public final LocaleBootstrapSession  session;
@@ -32,11 +34,14 @@ public class PluginLocaleBootstrapContext extends NamedBootstrapContext {
         super(ID, NAME);
 
         Path localeDir = plugin.dataPath().resolve(DIR_LOCALE);
+        String language = plugin.getLanguage();
+        String locale = language.matches("[a-z]{2,3}(?:_[a-z]{2})?") && Files.isDirectory(localeDir.resolve(language))
+            ? language : DEFAULT_LOCALE;
         LocaleLoader loader = new LocaleLoader();
 
         this.registry = new LocaleRegistry();
-        this.session = new LocaleBootstrapSession(this.registry, loader, localeDir, "en_us");
-        this.reloader = new LocaleReloadService(localeDir, this.registry, loader, this.session::isFinished);
+        this.session = new LocaleBootstrapSession(this.registry, loader, localeDir, locale);
+        this.reloader = new LocaleReloadService(localeDir.resolve(locale), this.registry, loader, this.session::isFinished);
         this.dispatcher = new LocaleMessageDispatcher(prefix::get);
 
         this.addComponent(new LocaleReloadComponent(reloader));
