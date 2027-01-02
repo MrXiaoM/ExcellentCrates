@@ -77,7 +77,8 @@ public class RewardPreviewService {
     public ItemStack createPreviewItem(Reward reward) {
         RewardPreview preview = reward.getPreview();
         AdaptedItem icon = preview.getIcon();
-        return ItemHelper.toItemStack(icon);
+        ItemStack item = this.previewResolver.createIcon(icon);
+        return item == null || item.isEmpty() ? ItemHelper.createPlaceholder() : item;
     }
 
     public Color getColor(Reward reward) {

@@ -15,6 +15,10 @@ dependencies:
       required: false
     packetevents:
       required: false
+    MMOItems:
+      required: false
+      load: BEFORE
+      join-classpath: true
     CraftEngine:
       required: false
       load: BEFORE

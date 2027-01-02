@@ -6,6 +6,7 @@ import org.jspecify.annotations.NullMarked;
 
 import su.nightexpress.excellentcrates.api.common.preview.NameAndLore;
 import su.nightexpress.excellentcrates.api.reward.Reward;
+import su.nightexpress.excellentcrates.api.reward.preview.ItemDisplayProvider;
 import su.nightexpress.excellentcrates.api.reward.preview.RewardColorProvider;
 import su.nightexpress.excellentcrates.api.reward.preview.RewardPreviewAPI;
 import su.nightexpress.nightcore.util.bukkit.NightItem;
@@ -19,6 +20,11 @@ public class DefaultRewardPreviewAPI implements RewardPreviewAPI {
     public DefaultRewardPreviewAPI(RewardPreviewResolver previewResolver, RewardPreviewService previewService) {
         this.previewResolver = previewResolver;
         this.previewService = previewService;
+    }
+
+    @Override
+    public void registerItemDisplayProvider(String providerId, ItemDisplayProvider provider) {
+        this.previewResolver.registerItemDisplayProvider(providerId, provider);
     }
 
     @Override

@@ -1,10 +1,15 @@
 package su.nightexpress.excellentcrates.reward.preview;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
+import org.bukkit.Bukkit;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.Nullable;
+import su.nightexpress.excellentcrates.api.reward.preview.ItemDisplayProvider;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,10 +31,33 @@ public class RewardPreviewResolver {
 
     private final Cache<RewardId, NameAndLore> cache;
 
+    private final Map<String, ItemDisplayProvider> displayProviders = new ConcurrentHashMap<>();
+
     public RewardPreviewResolver(long expireDuration, TimeUnit unit) {
         this.cache = CacheBuilder.newBuilder()
             .expireAfterWrite(expireDuration, unit)
             .build();
+        if (Bukkit.getPluginManager().isPluginEnabled("MMOItems")) {
+            this.registerItemDisplayProvider("mmoitems", new MMOItemsDisplayProvider());
+        }
+    }
+
+    public void registerItemDisplayProvider(String providerId, ItemDisplayProvider provider) {
+        this.displayProviders.put(providerId, provider);
+        this.cache.invalidateAll();
+    }
+
+    public @Nullable ItemStack createIcon(AdaptedItem icon) {
+        ItemDisplayProvider provider = this.displayProviders.get(icon.getProviderId());
+        if (provider != null && icon.getProvider().isAvailable()) {
+            try {
+                ItemStack item = provider.createDisplayItem(icon);
+                if (item != null && !item.isEmpty()) return item;
+            } catch (RuntimeException | LinkageError exception) {
+                LOGGER.warn("Could not build display icon for {}", icon.getProviderId(), exception);
+            }
+        }
+        return icon.createItem();
     }
 
     public void invalidateCache(RewardId id) {
@@ -61,7 +89,7 @@ public class RewardPreviewResolver {
     private NameAndLore computeFromIcon(Reward reward) {
         RewardPreview preview = reward.getPreview();
         AdaptedItem icon = preview.getIcon();
-        ItemStack itemStack = icon.createItem();
+        ItemStack itemStack = this.createIcon(icon);
 
         if (itemStack == null) {
             LOGGER.warn("Failed to update preview for reward {}: item data is invalid.", reward.id());

@@ -5,10 +5,12 @@ plugins {
 }
 
 repositories {
-
+    maven("https://nexus.phoenixdevt.fr/repository/maven-public/")
 }
 
 dependencies {
+    compileOnly("net.Indyuce:MMOItems-API:6.10-SNAPSHOT")
+    compileOnly("io.lumine:MythicLib-dist:1.6.2-SNAPSHOT")
     implementation(project(":crates-api"))
     implementation(project(":crates-core"))
     implementation(project(":integration-craftengine"))

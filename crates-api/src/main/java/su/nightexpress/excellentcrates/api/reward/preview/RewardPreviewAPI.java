@@ -11,6 +11,8 @@ import su.nightexpress.nightcore.util.bukkit.NightItem;
 @NullMarked
 public interface RewardPreviewAPI {
 
+    void registerItemDisplayProvider(String providerId, ItemDisplayProvider provider);
+
     void setColorProvider(RewardColorProvider colorProvider);
 
     NightItem createPreviewIconWithPlaceholders(Reward reward);
