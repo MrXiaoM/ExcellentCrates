@@ -3,7 +3,10 @@ package su.nightexpress.excellentcrates.reward.grant;
 import java.util.Comparator;
 import java.util.List;
 
+import net.kyori.adventure.text.minimessage.MiniMessage;
+
 import org.bukkit.Bukkit;
+import su.nightexpress.excellentcrates.reward.feature.special.SpecialRewardDataExtension;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NullMarked;
 
@@ -69,7 +72,13 @@ public class RewardGrantService {
             processor.execute(player, crate, reward, placeholders);
         });
 
-        this.dispatcher.sendAll(player, crate, reward, RewardsLang.GRANT_NOTIFY);
+        var special = SpecialRewardDataExtension.resolve(reward, player);
+        if (special != null && special.messages() != null) {
+            special.messages().forEach(message -> player.sendMessage(MiniMessage.miniMessage().deserialize(placeholders.apply(message))));
+        }
+        else {
+            this.dispatcher.sendAll(player, crate, reward, RewardsLang.GRANT_NOTIFY);
+        }
 
         RewardGrantedEvent grantedEvent = new RewardGrantedEvent(player, crate, reward);
         Bukkit.getPluginManager().callEvent(grantedEvent);

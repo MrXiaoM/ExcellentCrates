@@ -13,6 +13,7 @@ import su.nightexpress.excellentcrates.api.reward.commands.RewardCommandsCompone
 import su.nightexpress.excellentcrates.api.reward.commands.RewardCommandExecutionMode;
 import su.nightexpress.excellentcrates.api.reward.component.RewardComponentKeys;
 import su.nightexpress.excellentcrates.api.reward.grant.RewardGrantProcessor;
+import su.nightexpress.excellentcrates.reward.feature.special.SpecialRewardDataExtension;
 import su.nightexpress.excellentcrates.util.WeightedRandomSelector;
 import su.nightexpress.nightcore.util.Randomizer;
 import su.nightexpress.nightcore.util.placeholder.PlaceholderContext;
@@ -22,6 +23,11 @@ public class RewardCommandsGrantProcessor implements RewardGrantProcessor {
 
     @Override
     public void execute(Player player, Crate crate, Reward reward, PlaceholderContext placeholders) {
+        var special = SpecialRewardDataExtension.resolve(reward, player);
+        if (special != null && special.commands() != null) {
+            special.commands().forEach(command -> this.executeCommand(command, placeholders));
+            return;
+        }
         RewardCommandsComponent commandContent = reward.getComponentOrNull(RewardComponentKeys.COMMANDS);
         if (commandContent == null || !commandContent.isEnabled() || commandContent.isEmpty()) {
             return;
@@ -56,9 +62,10 @@ public class RewardCommandsGrantProcessor implements RewardGrantProcessor {
     }
 
     private void executeBundle(RewardCommandPool bundle, PlaceholderContext placeholders) {
-        bundle.getCommands().forEach(command -> {
-            String processedCommand = placeholders.apply(command);
-            Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), processedCommand);
-        });
+        bundle.getCommands().forEach(command -> this.executeCommand(command, placeholders));
+    }
+
+    private void executeCommand(String command, PlaceholderContext placeholders) {
+        Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), placeholders.apply(command));
     }
 }

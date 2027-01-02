@@ -9,6 +9,7 @@ import su.nightexpress.excellentcrates.api.reward.Reward;
 import su.nightexpress.excellentcrates.api.reward.component.RewardComponentKeys;
 import su.nightexpress.excellentcrates.api.reward.grant.RewardGrantProcessor;
 import su.nightexpress.excellentcrates.api.reward.items.RewardItemsComponent;
+import su.nightexpress.excellentcrates.reward.feature.special.SpecialRewardDataExtension;
 import su.nightexpress.nightcore.util.Players;
 import su.nightexpress.nightcore.util.placeholder.PlaceholderContext;
 
@@ -17,7 +18,9 @@ public class RewardItemsGrantProcessor implements RewardGrantProcessor {
 
     @Override
     public void execute(Player player, Crate crate, Reward reward, PlaceholderContext placeholders) {
-        RewardItemsComponent component = reward.getComponentOrNull(RewardComponentKeys.ITEMS);
+        var special = SpecialRewardDataExtension.resolve(reward, player);
+        RewardItemsComponent component = special != null && special.items() != null
+            ? special.items() : reward.getComponentOrNull(RewardComponentKeys.ITEMS);
         if (component == null || component.isEmpty()) return;
 
         component.getItems().forEach(provider -> {
