@@ -2,6 +2,9 @@ package su.nightexpress.excellentcrates.reward.evaluation.pipeline;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashSet;
+import java.util.function.ToDoubleFunction;
 import java.util.Set;
 
 import org.bukkit.entity.Player;
@@ -20,6 +23,7 @@ import su.nightexpress.excellentcrates.api.reward.Reward;
 import su.nightexpress.excellentcrates.api.reward.dispatcher.RewardMessageDispatcher;
 import su.nightexpress.excellentcrates.api.reward.selectable.SelectableRewardsComponent;
 import su.nightexpress.excellentcrates.crates.pipeline.DefaultPipelineReward;
+import su.nightexpress.excellentcrates.reward.evaluation.CrateDrawSettingsExtension;
 import su.nightexpress.excellentcrates.reward.evaluation.CrateGuaranteedBonusService;
 import su.nightexpress.excellentcrates.reward.evaluation.RewardEvaluationService;
 import su.nightexpress.excellentcrates.reward.evaluation.RollableReward;
@@ -82,6 +86,8 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
         int threshold = this.guaranteedBonus.threshold(crate);
         int progress = this.guaranteedBonus.progress(crate, player);
         boolean bonus = false;
+        var chanceByTimes = CrateDrawSettingsExtension.get(crate).chanceByTimes();
+        long openedTimes = chanceByTimes.isEmpty() ? 0 : this.guaranteedBonus.openedTimes(crate);
         List<PipelineReward> rolledRewards = new ArrayList<>(requiredRewards);
         List<List<Reward>> fillerRewards = new ArrayList<>(requiredRewards);
 
@@ -98,10 +104,14 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
                     && pool.stream().anyMatch(reward -> this.guaranteedBonus.weight(crate, reward) > 0);
                 if (threshold > 0) progress = bonus ? 0 : Math.min(progress + 1, threshold - 1);
             }
+            Map<String, Double> chance = chanceByTimes.getOrDefault(openedTimes + index / perOpening + 1L, Map.of());
+            ToDoubleFunction<RollableReward> weight = bonus
+                ? reward -> this.guaranteedBonus.weight(crate, reward)
+                : reward -> chance.getOrDefault(reward.reward().rawId().toString(), reward.weight());
             Set<RollableReward> currentPool = pool;
-            if (bonus) {
-                currentPool = new java.util.HashSet<>(pool);
-                currentPool.removeIf(reward -> this.guaranteedBonus.weight(crate, reward) <= 0);
+            if (bonus || !chance.isEmpty()) {
+                currentPool = new HashSet<>(pool);
+                currentPool.removeIf(reward -> weight.applyAsDouble(reward) <= 0);
                 if (currentPool.isEmpty()) break;
             }
 
@@ -113,12 +123,12 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
             fillerRewards.add(currentFillerPool);
 
             // Select the target reward from the pool based on their weights
-            RollableReward target = selector.selectItem(currentPool, bonus ? reward -> this.guaranteedBonus.weight(crate, reward) : RollableReward::weight);
+            RollableReward target = selector.selectItem(currentPool, weight);
 
             // Increment the roll count for the selected reward
             target.incrementRolled();
 
-            rolledRewards.add(threshold > 0 || unique
+            rolledRewards.add(threshold > 0 || unique || !chanceByTimes.isEmpty()
                 ? new GuaranteedBonusPipelineReward(target.reward(), this.guaranteedBonus, index / perOpening, bonus)
                 : new DefaultPipelineReward(target.reward(), target.reward()));
 
@@ -133,11 +143,11 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
             chain.abort();
             return;
         }
-        if (unique) {
+        if (unique || !chanceByTimes.isEmpty()) {
             int actual = (rolledRewards.size() + perOpening - 1) / perOpening;
             context.getComponent(PipelineComponentKeys.BATCH).ifPresent(batch -> batch.setSelectedAmount(actual));
         }
-        crateRewards.setRequiredRewards(unique ? rolledRewards.size() : requiredRewards);
+        crateRewards.setRequiredRewards(unique || !chanceByTimes.isEmpty() ? rolledRewards.size() : requiredRewards);
         crateRewards.setFillerRewards(fillerRewards);
         crateRewards.setTargetRewards(rolledRewards);
 

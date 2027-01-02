@@ -18,11 +18,13 @@ public final class CrateDrawSettingsExtension implements CrateDataExtension {
 
     private static final String PATH = "draw_rules";
     private static final EntityComponentKey<Settings> KEY = EntityComponentKey.of(PATH, Settings.class);
-    private static final Settings DEFAULT = new Settings(0, false, Map.of());
+    private static final Settings DEFAULT = new Settings(0, false, Map.of(), Map.of());
 
-    public record Settings(int guaranteedBonusThreshold, boolean unique, Map<String, Double> guaranteedBonusWeights) implements CrateComponent {
+    public record Settings(int guaranteedBonusThreshold, boolean unique, Map<String, Double> guaranteedBonusWeights,
+                           Map<Long, Map<String, Double>> chanceByTimes) implements CrateComponent {
         public Settings {
             guaranteedBonusWeights = Map.copyOf(guaranteedBonusWeights);
+            chanceByTimes = Map.copyOf(chanceByTimes);
         }
     }
 
@@ -42,14 +44,39 @@ public final class CrateDrawSettingsExtension implements CrateDataExtension {
                 if (Double.isFinite(weight) && weight > 0) weights.put(reward, weight);
             }
         }
+        Map<Long, Map<String, Double>> chanceByTimes = new HashMap<>();
+        var chances = config.getConfigurationSection(PATH + ".chance_by_times");
+        if (chances != null) {
+            for (String times : chances.getKeys(false)) {
+                var overrides = chances.getConfigurationSection(times);
+                if (overrides == null) continue;
+                Map<String, Double> chance = new HashMap<>();
+                for (String reward : overrides.getKeys(false)) {
+                    double weight = overrides.getDouble(reward, -1);
+                    if (Double.isFinite(weight) && weight >= 0) chance.put(reward, weight);
+                }
+                if (chance.isEmpty()) continue;
+                for (String value : times.split(",")) {
+                    try {
+                        long opening = Long.parseLong(value.strip());
+                        if (opening > 0) chanceByTimes.put(opening, Map.copyOf(chance));
+                    } catch (NumberFormatException ignored) {
+                        // Ignore invalid opening numbers.
+                    }
+                }
+            }
+        }
         builder.component(KEY, new Settings(Math.max(0, config.getInt(PATH + ".guaranteed_bonus.threshold")),
-            config.getBoolean(PATH + ".unique"), weights));
+            config.getBoolean(PATH + ".unique"), weights, chanceByTimes));
     }
 
     @Override
     public void onWrite(FileConfig config, Crate crate) {
         crate.getComponent(KEY).ifPresent(settings -> {
             config.set(PATH + ".unique", settings.unique());
+            config.set(PATH + ".chance_by_times", null);
+            settings.chanceByTimes().forEach((times, weights) -> weights.forEach((reward, weight) ->
+                config.set(PATH + ".chance_by_times." + times + "." + reward, weight)));
             config.set(PATH + ".guaranteed_bonus.threshold", settings.guaranteedBonusThreshold());
             config.set(PATH + ".guaranteed_bonus.weights", null);
             settings.guaranteedBonusWeights().forEach((reward, weight) -> config.set(PATH + ".guaranteed_bonus.weights." + reward, weight));

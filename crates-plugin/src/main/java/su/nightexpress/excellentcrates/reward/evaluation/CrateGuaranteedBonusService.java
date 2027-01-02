@@ -64,8 +64,19 @@ public final class CrateGuaranteedBonusService {
         return Double.isFinite(weight) && weight > 0 ? weight : 0;
     }
 
+    public synchronized long openedTimes(Crate crate) {
+        return Math.max(0, this.progress.getLong("opened_times." + crate.id()));
+    }
+
     public synchronized void record(Crate crate, Player player, Map<Integer, Boolean> successfulOpenings) {
-        if (successfulOpenings.isEmpty() || this.threshold(crate) == 0) return;
+        if (successfulOpenings.isEmpty()) return;
+        if (!CrateDrawSettingsExtension.get(crate).chanceByTimes().isEmpty()) {
+            this.progress.set("opened_times." + crate.id(), this.openedTimes(crate) + successfulOpenings.size());
+        }
+        if (this.threshold(crate) == 0) {
+            if (!CrateDrawSettingsExtension.get(crate).chanceByTimes().isEmpty()) this.save();
+            return;
+        }
         int count = this.progress(crate, player);
         for (boolean guaranteedBonus : successfulOpenings.values()) {
             count = guaranteedBonus ? 0 : Math.min(count + 1, this.threshold(crate) - 1);
