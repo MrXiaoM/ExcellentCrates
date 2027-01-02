@@ -1,5 +1,6 @@
 package su.nightexpress.excellentcrates.reward.evaluation;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,13 +19,15 @@ public final class CrateDrawSettingsExtension implements CrateDataExtension {
 
     private static final String PATH = "draw_rules";
     private static final EntityComponentKey<Settings> KEY = EntityComponentKey.of(PATH, Settings.class);
-    private static final Settings DEFAULT = new Settings(0, false, Map.of(), Map.of());
+    private static final Settings DEFAULT = new Settings(0, false, Map.of(), Map.of(), false, "", Map.of());
 
     public record Settings(int guaranteedBonusThreshold, boolean unique, Map<String, Double> guaranteedBonusWeights,
-                           Map<Long, Map<String, Double>> chanceByTimes) implements CrateComponent {
+                           Map<Long, Map<String, Double>> chanceByTimes, boolean uniquePriceListEnabled,
+                           String uniqueCurrency, Map<Integer, BigDecimal> uniquePriceList) implements CrateComponent {
         public Settings {
             guaranteedBonusWeights = Map.copyOf(guaranteedBonusWeights);
             chanceByTimes = Map.copyOf(chanceByTimes);
+            uniquePriceList = Map.copyOf(uniquePriceList);
         }
     }
 
@@ -66,14 +69,33 @@ public final class CrateDrawSettingsExtension implements CrateDataExtension {
                 }
             }
         }
+        String pricesPath = PATH + ".unique_price_list";
+        Map<Integer, BigDecimal> prices = new HashMap<>();
+        var tiers = config.getConfigurationSection(pricesPath + ".prices");
+        if (tiers != null) for (String tier : tiers.getKeys(false)) {
+            try {
+                int index = Integer.parseInt(tier);
+                var amount = new BigDecimal(tiers.getString(tier, ""));
+                if (index > 0 && amount.signum() >= 0) prices.put(index, amount);
+            } catch (NumberFormatException ignored) {
+                // Ignore invalid tiers.
+            }
+        }
         builder.component(KEY, new Settings(Math.max(0, config.getInt(PATH + ".guaranteed_bonus.threshold")),
-            config.getBoolean(PATH + ".unique"), weights, chanceByTimes));
+            config.getBoolean(PATH + ".unique"), weights, chanceByTimes,
+            config.isConfigurationSection(pricesPath), config.getString(pricesPath + ".currency", ""), prices));
     }
 
     @Override
     public void onWrite(FileConfig config, Crate crate) {
         crate.getComponent(KEY).ifPresent(settings -> {
             config.set(PATH + ".unique", settings.unique());
+            if (settings.uniquePriceListEnabled()) {
+                config.set(PATH + ".unique_price_list.currency", settings.uniqueCurrency());
+                config.set(PATH + ".unique_price_list.prices", null);
+                settings.uniquePriceList().forEach((tier, amount) -> config.set(PATH + ".unique_price_list.prices." + tier,
+                    amount.toPlainString()));
+            }
             config.set(PATH + ".chance_by_times", null);
             settings.chanceByTimes().forEach((times, weights) -> weights.forEach((reward, weight) ->
                 config.set(PATH + ".chance_by_times." + times + "." + reward, weight)));

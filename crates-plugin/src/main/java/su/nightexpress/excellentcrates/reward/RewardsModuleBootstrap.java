@@ -27,6 +27,7 @@ import su.nightexpress.excellentcrates.reward.data.RewardDataBootstrapContext;
 import su.nightexpress.excellentcrates.reward.dispatcher.DefaultRewardMessageDispatcher;
 import su.nightexpress.excellentcrates.reward.editor.RewardEditorBootstrapContext;
 import su.nightexpress.excellentcrates.reward.evaluation.CrateDrawSettingsExtension;
+import su.nightexpress.excellentcrates.reward.evaluation.UniquePriceListStage;
 import su.nightexpress.excellentcrates.reward.feature.special.SpecialRewardDataExtension;
 import su.nightexpress.excellentcrates.reward.evaluation.RewardEvaluationBootstrapContext;
 import su.nightexpress.excellentcrates.reward.feature.commands.RewardCommandsBootstrapContext;
@@ -86,6 +87,8 @@ public class RewardsModuleBootstrap extends BaseModuleBootstrap {
             plugin.getDataFolder(), rewards, dispatcher, quotaContext.quotaService
         );
 
+        UniquePriceListStage uniquePriceList = new UniquePriceListStage(plugin, evaluationContext.guaranteedBonus);
+        this.bridge.onAvailable(CoreServices.KEYS, uniquePriceList::setKeys);
         rewardPlaceholders.registerPlaceholder(evaluationContext.getRewardPlaceholder());
         rewardPlaceholders.registerPlaceholder(previewContext.getPlaceholder());
         rewardPlaceholders.registerPlaceholder(quotaContext.getPlaceholder());
@@ -184,6 +187,8 @@ public class RewardsModuleBootstrap extends BaseModuleBootstrap {
             });
             cratesApi.data().registerExtension(componentContext.getCrateDataExtension());
             cratesApi.data().registerExtension(new CrateDrawSettingsExtension());
+            cratesApi.pipeline().registerStage(PipelinePhase.PRE_PROCESS,
+                PipelineStageOrder.PRE_PROCESS_COST_TAKE - 1, uniquePriceList);
             cratesApi.editor().registerExtension(componentContext.getCrateEditorExtension());
         });
 

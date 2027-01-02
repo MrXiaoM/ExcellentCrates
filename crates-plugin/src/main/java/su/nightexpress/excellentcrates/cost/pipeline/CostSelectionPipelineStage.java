@@ -15,6 +15,7 @@ import su.nightexpress.excellentcrates.api.crate.pipeline.PipelineStage;
 import su.nightexpress.excellentcrates.api.crate.pipeline.component.PipelineComponentKeys;
 import su.nightexpress.excellentcrates.api.crate.pipeline.context.PipelineContext;
 import su.nightexpress.excellentcrates.cost.core.CostService;
+import su.nightexpress.excellentcrates.reward.evaluation.UniquePriceListStage;
 
 @NullMarked
 public class CostSelectionPipelineStage implements PipelineStage {
@@ -30,7 +31,7 @@ public class CostSelectionPipelineStage implements PipelineStage {
     @Override
     public void intercept(Player player, Crate crate, PipelineContext context, PipelineChain chain) {
         boolean freeOpen = context.hasComponent(PipelineComponentKeys.FREE_OPEN);
-        if (freeOpen) {
+        if (freeOpen || UniquePriceListStage.applies(crate)) {
             chain.proceed(player, context);
             return;
         }

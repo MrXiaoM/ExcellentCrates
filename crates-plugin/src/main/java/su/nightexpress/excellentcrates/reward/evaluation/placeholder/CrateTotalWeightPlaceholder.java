@@ -9,6 +9,8 @@ import su.nightexpress.excellentcrates.api.crate.placeholder.CratePlaceholder;
 import su.nightexpress.excellentcrates.core.SharedPlaceholders;
 import su.nightexpress.excellentcrates.reward.evaluation.CrateGuaranteedBonusService;
 import su.nightexpress.excellentcrates.reward.evaluation.RewardEvaluationService;
+import su.nightexpress.excellentcrates.reward.evaluation.CrateDrawSettingsExtension;
+import su.nightexpress.excellentcrates.reward.evaluation.UniquePriceListStage;
 import su.nightexpress.nightcore.util.NumberUtil;
 
 @NullMarked
@@ -36,6 +38,9 @@ public class CrateTotalWeightPlaceholder implements CratePlaceholder {
     @Override
     public PlaceholderApplier apply(Crate crate, Player player) {
         return ctx -> ctx
+            .with("%crate_unique_price%", () -> UniquePriceListStage.price(
+                CrateDrawSettingsExtension.get(crate).uniquePriceList(), this.guaranteedBonus.collected(crate, player).size())
+                .stripTrailingZeros().toPlainString())
             .with("%crate_can_win%", () -> {
                 var collected = this.guaranteedBonus.unique(crate) ? this.guaranteedBonus.collected(crate, player) : java.util.Set.<String>of();
                 return String.valueOf(this.evaluationService.resolveAvailableRewards(crate, player).stream()
