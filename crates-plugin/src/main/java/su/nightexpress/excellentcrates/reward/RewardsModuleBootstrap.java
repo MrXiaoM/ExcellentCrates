@@ -26,6 +26,7 @@ import su.nightexpress.excellentcrates.reward.crate.component.RewardComponentBoo
 import su.nightexpress.excellentcrates.reward.data.RewardDataBootstrapContext;
 import su.nightexpress.excellentcrates.reward.dispatcher.DefaultRewardMessageDispatcher;
 import su.nightexpress.excellentcrates.reward.editor.RewardEditorBootstrapContext;
+import su.nightexpress.excellentcrates.reward.evaluation.CrateDrawSettingsExtension;
 import su.nightexpress.excellentcrates.reward.evaluation.RewardEvaluationBootstrapContext;
 import su.nightexpress.excellentcrates.reward.feature.commands.RewardCommandsBootstrapContext;
 import su.nightexpress.excellentcrates.reward.feature.cooldown.RewardCooldownBootstrapContext;
@@ -81,7 +82,7 @@ public class RewardsModuleBootstrap extends BaseModuleBootstrap {
         );
 
         RewardEvaluationBootstrapContext evaluationContext = new RewardEvaluationBootstrapContext(
-            rewards, dispatcher, quotaContext.quotaService
+            plugin.getDataFolder(), rewards, dispatcher, quotaContext.quotaService
         );
 
         rewardPlaceholders.registerPlaceholder(evaluationContext.getRewardPlaceholder());
@@ -167,6 +168,7 @@ public class RewardsModuleBootstrap extends BaseModuleBootstrap {
                 evaluationContext.getEvaluationPipelineStage()
             );
             cratesApi.data().registerExtension(componentContext.getCrateDataExtension());
+            cratesApi.data().registerExtension(new CrateDrawSettingsExtension());
             cratesApi.editor().registerExtension(componentContext.getCrateEditorExtension());
         });
 

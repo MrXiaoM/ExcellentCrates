@@ -1,5 +1,7 @@
 package su.nightexpress.excellentcrates.reward.evaluation;
 
+import java.io.File;
+
 import org.jspecify.annotations.NullMarked;
 
 import su.nightexpress.excellentcrates.api.crate.pipeline.PipelineStage;
@@ -22,16 +24,17 @@ public class RewardEvaluationBootstrapContext {
     private final RewardValidationPipelineStage validationPipelineStage;
     private final RewardEvaluationPipelineStage evaluationPipelineStage;
 
-    public RewardEvaluationBootstrapContext(RewardRegistry rewards,
+    public RewardEvaluationBootstrapContext(File directory, RewardRegistry rewards,
                                             RewardMessageDispatcher dispatcher,
                                             RewardQuotaService quotaService) {
         this.evaluationService = new RewardEvaluationService(rewards, quotaService);
 
-        this.cratePlaceholder = new CrateTotalWeightPlaceholder(this.evaluationService);
+        CrateGuaranteedBonusService guaranteedBonus = new CrateGuaranteedBonusService(directory);
+        this.cratePlaceholder = new CrateTotalWeightPlaceholder(this.evaluationService, guaranteedBonus);
         this.rewardPlaceholder = new RewardEvaluationPlaceholder(this.evaluationService);
 
         this.validationPipelineStage = new RewardValidationPipelineStage(this.evaluationService, dispatcher);
-        this.evaluationPipelineStage = new RewardEvaluationPipelineStage(this.evaluationService, dispatcher);
+        this.evaluationPipelineStage = new RewardEvaluationPipelineStage(this.evaluationService, dispatcher, guaranteedBonus);
     }
 
     public PipelineStage getValidationPipelineStage() {

@@ -20,6 +20,7 @@ import su.nightexpress.excellentcrates.api.reward.Reward;
 import su.nightexpress.excellentcrates.api.reward.dispatcher.RewardMessageDispatcher;
 import su.nightexpress.excellentcrates.api.reward.selectable.SelectableRewardsComponent;
 import su.nightexpress.excellentcrates.crates.pipeline.DefaultPipelineReward;
+import su.nightexpress.excellentcrates.reward.evaluation.CrateGuaranteedBonusService;
 import su.nightexpress.excellentcrates.reward.evaluation.RewardEvaluationService;
 import su.nightexpress.excellentcrates.reward.evaluation.RollableReward;
 import su.nightexpress.excellentcrates.reward.lang.RewardsLang;
@@ -31,9 +32,11 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
 
     private final RewardEvaluationService evaluationService;
     private final RewardMessageDispatcher dispatcher;
+    private final CrateGuaranteedBonusService guaranteedBonus;
 
     public RewardEvaluationPipelineStage(RewardEvaluationService evaluationService,
-                                         RewardMessageDispatcher dispatcher) {
+                                         RewardMessageDispatcher dispatcher, CrateGuaranteedBonusService guaranteedBonus) {
+        this.guaranteedBonus = guaranteedBonus;
         this.evaluationService = evaluationService;
         this.dispatcher = dispatcher;
     }
@@ -64,7 +67,11 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
         int batchSize = context.getComponent(PipelineComponentKeys.BATCH)
             .map(BatchPipelineComponent::getSelectedAmount).orElse(1);
 
-        int requiredRewards = this.evaluationService.getRequiredRewards(crate) * batchSize;
+        int perOpening = this.evaluationService.getRequiredRewards(crate);
+        int requiredRewards = perOpening * batchSize;
+        int threshold = this.guaranteedBonus.threshold(crate);
+        int progress = this.guaranteedBonus.progress(crate, player);
+        boolean bonus = false;
         List<PipelineReward> rolledRewards = new ArrayList<>(requiredRewards);
         List<List<Reward>> fillerRewards = new ArrayList<>(requiredRewards);
 
@@ -76,7 +83,19 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
                 break;
             }
 
-            List<Reward> currentFillerPool = pool.stream()
+            if (index % perOpening == 0) {
+                bonus = threshold > 0 && progress + 1 >= threshold
+                    && pool.stream().anyMatch(reward -> this.guaranteedBonus.weight(crate, reward) > 0);
+                if (threshold > 0) progress = bonus ? 0 : Math.min(progress + 1, threshold - 1);
+            }
+            Set<RollableReward> currentPool = pool;
+            if (bonus) {
+                currentPool = new java.util.HashSet<>(pool);
+                currentPool.removeIf(reward -> this.guaranteedBonus.weight(crate, reward) <= 0);
+                if (currentPool.isEmpty()) break;
+            }
+
+            List<Reward> currentFillerPool = currentPool.stream()
                 .filter(RollableReward::isAvailable)
                 .map(RollableReward::reward)
                 .toList();
@@ -84,12 +103,14 @@ public class RewardEvaluationPipelineStage implements PipelineStage {
             fillerRewards.add(currentFillerPool);
 
             // Select the target reward from the pool based on their weights
-            RollableReward target = selector.selectItem(pool, RollableReward::weight);
+            RollableReward target = selector.selectItem(currentPool, bonus ? reward -> this.guaranteedBonus.weight(crate, reward) : RollableReward::weight);
 
             // Increment the roll count for the selected reward
             target.incrementRolled();
 
-            rolledRewards.add(new DefaultPipelineReward(target.reward(), target.reward()));
+            rolledRewards.add(threshold > 0
+                ? new GuaranteedBonusPipelineReward(target.reward(), this.guaranteedBonus, index / perOpening, bonus)
+                : new DefaultPipelineReward(target.reward(), target.reward()));
 
             // If the reward's limit is reached, remove it from the pool for subsequent rolls
             if (!target.isAvailable()) {

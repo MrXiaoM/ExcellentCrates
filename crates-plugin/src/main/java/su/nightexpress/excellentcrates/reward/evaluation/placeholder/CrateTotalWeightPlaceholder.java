@@ -7,6 +7,7 @@ import su.nightexpress.engine.placeholder.PlaceholderApplier;
 import su.nightexpress.excellentcrates.api.crate.Crate;
 import su.nightexpress.excellentcrates.api.crate.placeholder.CratePlaceholder;
 import su.nightexpress.excellentcrates.core.SharedPlaceholders;
+import su.nightexpress.excellentcrates.reward.evaluation.CrateGuaranteedBonusService;
 import su.nightexpress.excellentcrates.reward.evaluation.RewardEvaluationService;
 import su.nightexpress.nightcore.util.NumberUtil;
 
@@ -15,13 +16,17 @@ public class CrateTotalWeightPlaceholder implements CratePlaceholder {
 
     private final RewardEvaluationService evaluationService;
 
-    public CrateTotalWeightPlaceholder(RewardEvaluationService evaluationService) {
+    private final CrateGuaranteedBonusService guaranteedBonus;
+
+    public CrateTotalWeightPlaceholder(RewardEvaluationService evaluationService, CrateGuaranteedBonusService guaranteedBonus) {
+        this.guaranteedBonus = guaranteedBonus;
         this.evaluationService = evaluationService;
     }
 
     @Override
     public PlaceholderApplier apply(Crate crate) {
         return ctx -> {
+            ctx.with("%crate_guaranteed_bonus_threshold%", () -> String.valueOf(this.guaranteedBonus.threshold(crate)));
             ctx.with(SharedPlaceholders.CRATE_TOTAL_REWARDS_WEIGHT, () -> {
                 return NumberUtil.format(this.evaluationService.getTotalWeight(crate));
             });
@@ -30,6 +35,8 @@ public class CrateTotalWeightPlaceholder implements CratePlaceholder {
 
     @Override
     public PlaceholderApplier apply(Crate crate, Player player) {
-        return PlaceholderApplier.empty();
+        return ctx -> ctx
+            .with("%crate_guaranteed_bonus_progress%", () -> String.valueOf(this.guaranteedBonus.progress(crate, player)))
+            .with("%crate_guaranteed_bonus_remaining%", () -> String.valueOf(this.guaranteedBonus.threshold(crate) - this.guaranteedBonus.progress(crate, player)));
     }
 }
