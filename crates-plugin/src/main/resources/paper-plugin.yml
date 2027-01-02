@@ -15,3 +15,7 @@ dependencies:
       required: false
     packetevents:
       required: false
+    CraftEngine:
+      required: false
+      load: BEFORE
+      join-classpath: true

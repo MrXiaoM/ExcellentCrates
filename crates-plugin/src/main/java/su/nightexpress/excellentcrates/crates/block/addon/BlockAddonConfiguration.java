@@ -12,6 +12,8 @@ import su.nightexpress.excellentcrates.api.CratesPlugin;
 import su.nightexpress.excellentcrates.api.crate.block.BlockAPI;
 import su.nightexpress.excellentcrates.crates.block.settings.BlockSettings;
 import su.nightexpress.excellentcrates.crates.block.vanilla.VanillaBlockConfiguration;
+import su.nightexpress.excellentcrates.integration.craftengine.CraftEngineAddonConfiguration;
+import su.nightexpress.excellentcrates.integration.craftengine.block.CraftEngineBlockProvider;
 import su.nightexpress.excellentcrates.integration.itemsadder.ItemsAdderAddonConfiguration;
 import su.nightexpress.excellentcrates.integration.nexo.NexoAddonConfiguration;
 import su.nightexpress.nightcore.util.Plugins;
@@ -31,8 +33,12 @@ public final class BlockAddonConfiguration {
                                             ReadOnlySettings<BlockSettings> settings) {
         NamedComponentBundle bundle = new NamedComponentBundle(ID, NAME);
 
+        boolean craftEngineEnabled = isEnabled(settings, "craftengine")
+            && plugin.getServer().getPluginManager().isPluginEnabled(BlockAddonPlugins.CRAFT_ENGINE);
+
         if (isEnabled(settings, "vanilla")) {
-            bundle.addComponent(VanillaBlockConfiguration.configure(plugin, blocksAPI));
+            bundle.addComponent(VanillaBlockConfiguration.configure(plugin, blocksAPI,
+                craftEngineEnabled ? CraftEngineBlockProvider::isCustomBlock : location -> false));
         }
 
         if (isInstalled(BlockAddonPlugins.ITEMS_ADDER) && isEnabled(settings, "itemsadder")) {
@@ -43,6 +49,11 @@ public final class BlockAddonConfiguration {
         if (isInstalled(BlockAddonPlugins.NEXO) && isEnabled(settings, "nexo")) {
             logPluginAddon(BlockAddonPlugins.NEXO);
             bundle.addComponent(NexoAddonConfiguration.configure(plugin, blocksAPI));
+        }
+
+        if (craftEngineEnabled) {
+            logPluginAddon(BlockAddonPlugins.CRAFT_ENGINE);
+            bundle.addComponent(CraftEngineAddonConfiguration.configure(plugin, blocksAPI));
         }
 
         return bundle;

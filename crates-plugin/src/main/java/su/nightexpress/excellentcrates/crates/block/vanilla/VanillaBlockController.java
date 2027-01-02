@@ -1,5 +1,7 @@
 package su.nightexpress.excellentcrates.crates.block.vanilla;
 
+import java.util.function.Predicate;
+
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -27,10 +29,12 @@ import su.nightexpress.excellentcrates.crates.block.vanilla.provider.VanillaBloc
 public class VanillaBlockController extends BaseEventController {
 
     private final BlockAPI blocksAPI;
+    private final Predicate<Location> customBlock;
 
-    public VanillaBlockController(CratesPlugin plugin, BlockAPI blocksAPI) {
+    public VanillaBlockController(CratesPlugin plugin, BlockAPI blocksAPI, Predicate<Location> customBlock) {
         super(plugin);
         this.blocksAPI = blocksAPI;
+        this.customBlock = customBlock;
     }
 
     @Override
@@ -67,6 +71,8 @@ public class VanillaBlockController extends BaseEventController {
     public void onBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         Location location = event.getBlock().getLocation();
+        if (this.customBlock.test(location)) return;
+
         ActionResult result = this.blocksAPI.handleRemoval(VanillaBlockProvider.ID, player, location);
 
         if (result.reason() == HandlerResult.DENY) {

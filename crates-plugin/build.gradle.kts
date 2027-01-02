@@ -11,6 +11,7 @@ repositories {
 dependencies {
     implementation(project(":crates-api"))
     implementation(project(":crates-core"))
+    implementation(project(":integration-craftengine"))
     implementation(project(":integration-itemsadder"))
     implementation(project(":integration-nexo"))
     implementation(project(":integration-packetevents"))
@@ -34,14 +35,10 @@ tasks {
     }
 
     processResources {
-        // Replicates maven <filtering>true</filtering> for plugin.yml
-        // Replaces ${version} with the project version.
         val currentVersion = project.version.toString()
-
-        duplicatesStrategy = DuplicatesStrategy.INCLUDE
-        from(sourceSets.main.get().resources.srcDirs) {
+        inputs.property("version", currentVersion)
+        filesMatching(listOf("plugin.yml", "paper-plugin.yml")) {
             expand(mapOf("version" to currentVersion))
-            include("plugin.yml")
         }
     }
 }

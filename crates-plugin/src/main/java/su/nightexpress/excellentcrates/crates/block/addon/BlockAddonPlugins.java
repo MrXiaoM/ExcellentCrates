@@ -7,6 +7,7 @@ public final class BlockAddonPlugins {
 
     public static final String NEXO        = "Nexo";
     public static final String ITEMS_ADDER = "ItemsAdder";
+    public static final String CRAFT_ENGINE = "CraftEngine";
 
     private BlockAddonPlugins() {
     }

@@ -1,5 +1,8 @@
 package su.nightexpress.excellentcrates.crates.block.vanilla;
 
+import java.util.function.Predicate;
+
+import org.bukkit.Location;
 import org.jspecify.annotations.NullMarked;
 
 import su.nightexpress.engine.component.NamedComponentBundle;
@@ -18,13 +21,13 @@ public final class VanillaBlockConfiguration {
     private VanillaBlockConfiguration() {
     }
 
-    public static PluginComponent configure(CratesPlugin plugin, BlockAPI blocksAPI) {
+    public static PluginComponent configure(CratesPlugin plugin, BlockAPI blocksAPI, Predicate<Location> customBlock) {
         VanillaBlockProvider provider = new VanillaBlockProvider();
 
         NamedComponentBundle bundle = new NamedComponentBundle(ADDON_ID, ADDON_NAME);
 
         blocksAPI.getRegistry().registerProvider(provider);
-        bundle.addComponent(new VanillaBlockController(plugin, blocksAPI));
+        bundle.addComponent(new VanillaBlockController(plugin, blocksAPI, customBlock));
 
         return bundle;
     }

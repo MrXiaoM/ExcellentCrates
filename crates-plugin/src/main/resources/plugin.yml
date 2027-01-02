@@ -7,4 +7,5 @@ depend: [ nightcore ]
 softdepend:
   - PlaceholderAPI
   - packetevents
+  - CraftEngine
 api-version: 1.21
